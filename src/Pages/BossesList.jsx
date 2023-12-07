@@ -1,0 +1,458 @@
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import styled from "styled-components";
+import {
+  Box,
+  Chip as MuiChip,
+  Divider as MuiDivider,
+  Grid,
+  IconButton,
+  Paper as MuiPaper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TablePagination,
+  TableRow,
+  TableSortLabel,
+  Toolbar,
+  Tooltip,
+  Typography,
+  CircularProgress,
+} from "@material-ui/core";
+
+import { green, orange, red } from "@material-ui/core/colors";
+import {
+  RemoveRedEye as RemoveRedEyeIcon,
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+} from "@material-ui/icons";
+import { spacing } from "@material-ui/system";
+import SearchBar from "../Components/SearchBar";
+import { ExportToExcel } from "../Components/ExportToExcel";
+import ImportExcel from "../Components/ImportExcel";
+import { GetAllData } from "../NetworkCalls/Admin/ServerReq";
+const Divider = styled(MuiDivider)(spacing);
+const Paper = styled(MuiPaper)(spacing);
+const Chip = styled(MuiChip)`
+  ${spacing};
+  background: ${(props) => props.shipped && green[500]};
+  background: ${(props) => props.processing && orange[700]};
+  background: ${(props) => props.cancelled && red[500]};
+  color: #fff;
+`;
+
+const Spacer = styled.div`
+  flex: 1 1 100%;
+`;
+
+const ToolbarTitle = styled.div`
+  min-width: 150px;
+`;
+
+function descendingComparator(a, b, orderBy) {
+  if (b[orderBy] < a[orderBy]) {
+    return -1;
+  }
+  if (b[orderBy] > a[orderBy]) {
+    return 1;
+  }
+  return 0;
+}
+
+function getComparator(order, orderBy) {
+  return order === "desc"
+    ? (a, b) => descendingComparator(a, b, orderBy)
+    : (a, b) => -descendingComparator(a, b, orderBy);
+}
+
+function stableSort(array, comparator) {
+  const stabilizedThis = array.map((el, index) => [el, index]);
+  stabilizedThis.sort((a, b) => {
+    const order = comparator(a[0], b[0]);
+    if (order !== 0) return order;
+    return a[1] - b[1];
+  });
+  return stabilizedThis.map((el) => el[0]);
+}
+
+const headCells = [
+  { id: "Boss Name", alignment: "left", label: "Boss Name" },
+  { id: "Email", alignment: "left", label: "Email" },
+  { id: "LinkedIn URL", alignment: "left", label: "LinkedIn URL" },
+  { id: "Company", alignment: "left", label: "Company" },
+  { id: "Industry", alignment: "left", label: "Industry" },
+  { id: "Function", alignment: "left", label: "Function" },
+  { id: "Recommendation", alignment: "left", label: "Recommendation" },
+  { id: "Action", alignment: "left", label: "Action" },
+];
+
+function EnhancedTableHead(props) {
+  const { order, orderBy, onRequestSort } = props;
+  const createSortHandler = (property) => (event) => {
+    onRequestSort(event, property);
+  };
+
+  return (
+    <TableHead>
+      <TableRow>
+        {headCells.map((headCell) => (
+          <TableCell
+            key={headCell.id}
+            align={headCell.alignment}
+            padding={headCell.disablePadding ? "none" : "default"}
+            sortDirection={orderBy === headCell.id ? order : false}
+          >
+            <Box>
+              <TableSortLabel
+                active={orderBy === headCell.id}
+                direction={orderBy === headCell.id ? order : "asc"}
+                onClick={createSortHandler(headCell.id)}
+                style={{
+                  color: "#181C23",
+                  fontWeight: 600,
+                  fontSize: "15px",
+                  paddingY: "20px",
+                }}
+              >
+                {headCell.label}
+              </TableSortLabel>
+            </Box>
+          </TableCell>
+        ))}
+      </TableRow>
+    </TableHead>
+  );
+}
+
+let EnhancedTableToolbar = (props) => {
+  const { numSelected } = props;
+  const [searched, setSearched] = React.useState("");
+  let array = ["Restaurants", "Wineries", "Breweries"];
+  return (
+    <div
+      style={{
+        display: "flex",
+        // width: "350px",
+        alignItems: "center",
+      }}
+    >
+      <div style={{ width: "70%", marginLeft: "10px", display: "flex" }}>
+        {array.map((item) => (
+          <Typography
+            variant="h6"
+            id="tableTitle"
+            style={{
+              cursor: "pointer",
+              textDecoration: item == props.category ? "underline" : "",
+              marginRight: "10px",
+            }}
+            onClick={() => props.setCategory(item)}
+          >
+            {item}
+          </Typography>
+        ))}
+      </div>
+      <div style={{ width: "30%" }}>
+        <SearchBar
+          label={`Search ${props.category}`}
+          value={searched}
+          onChange={(val) => {
+            setSearched(val);
+            props.onSearch(val);
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+function EnhancedTable({ data, setData }) {
+  const [order, setOrder] = React.useState("asc");
+  const [orderBy, setOrderBy] = React.useState("customer");
+  const [selected, setSelected] = React.useState([]);
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [loader, setLoader] = React.useState(false);
+  const [fixedData, setFixedData] = React.useState([]);
+  const [category, setCategory] = React.useState("Restaurants");
+
+  const handleRequestSort = (event, property) => {
+    const isAsc = orderBy === property && order === "asc";
+    setOrder(isAsc ? "desc" : "asc");
+    setOrderBy(property);
+  };
+
+  const handleSelectAllClick = (event) => {
+    if (event.target.checked) {
+      const newSelecteds = data.map((n) => n.id);
+      setSelected(newSelecteds);
+      return;
+    }
+    setSelected([]);
+  };
+
+  const handleClick = (event, id) => {
+    const selectedIndex = selected.indexOf(id);
+    let newSelected = [];
+
+    if (selectedIndex === -1) {
+      newSelected = newSelected.concat(selected, id);
+    } else if (selectedIndex === 0) {
+      newSelected = newSelected.concat(selected.slice(1));
+    } else if (selectedIndex === selected.length - 1) {
+      newSelected = newSelected.concat(selected.slice(0, -1));
+    } else if (selectedIndex > 0) {
+      newSelected = newSelected.concat(
+        selected.slice(0, selectedIndex),
+        selected.slice(selectedIndex + 1)
+      );
+    }
+
+    setSelected(newSelected);
+  };
+
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setPage(0);
+  };
+
+  const isSelected = (id) => selected.indexOf(id) !== -1;
+
+  const emptyRows =
+    rowsPerPage - Math.min(rowsPerPage, data.length - page * rowsPerPage);
+
+  const handleSearch = (val) => {
+    console.log(val);
+    if (!val) {
+      setData(fixedData);
+      return;
+    }
+    const filteredRows = fixedData.filter((row) => {
+      return row.businessName?.toLowerCase().includes(val?.toLowerCase());
+    });
+    console.log(filteredRows);
+    setData(filteredRows);
+  };
+  const history = useNavigate();
+
+  const [open, setOpen] = React.useState(false);
+
+  const [DeleteUid, setDeleteUid] = useState("");
+  const handleOpen = () => {
+    setOpen(true);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  return (
+    <div>
+      {loader ? (
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <CircularProgress />
+        </div>
+      ) : (
+        <>
+          <Paper
+            sx={{ width: "100%", overflow: "hidden" }}
+            style={{
+              boxShadow: "none !important",
+              border: "1px solid rgba(76, 78, 100, 0.25)",
+              borderRadius: "10px",
+            }}
+          >
+            {/* <EnhancedTableToolbar
+              onSearch={(val) => handleSearch(val)}
+              numSelected={selected.length}
+              setCategory={setCategory}
+              category={category}
+            /> */}
+
+            <TableContainer style={{ height: "72vh" }}>
+              <Table
+                aria-labelledby="tableTitle"
+                size={"small"}
+                aria-label="enhanced table"
+              >
+                <EnhancedTableHead
+                  numSelected={selected.length}
+                  order={order}
+                  orderBy={orderBy}
+                  onSelectAllClick={handleSelectAllClick}
+                  onRequestSort={handleRequestSort}
+                  rowCount={data.length}
+                />
+                <TableBody>
+                  {stableSort(data, getComparator(order, orderBy))
+                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                    .map((row, index) => {
+                      const isItemSelected = isSelected(row.id);
+                      return (
+                        <TableRow
+                          // onClick={()=>history("/dashboard/add_menu")}
+
+                          hover
+                          role="checkbox"
+                          aria-checked={isItemSelected}
+                          tabIndex={-1}
+                          key={`${row.id}-${index}`}
+                          selected={isItemSelected}
+                        >
+                          {/* <TableCell align="left">
+                            <Typography
+                              style={{ fontWeight: "600", fontSize: "16px" }}
+                            >
+                              {index + 1}.
+                            </Typography>{" "}
+                          </TableCell> */}
+                          <TableCell align="left">
+                            {" "}
+                            <Typography
+                              style={{ fontSize: "15px", width: "100px" }}
+                            >
+                              {row.name}
+                            </Typography>{" "}
+                          </TableCell>
+                          <TableCell align="left">
+                            {" "}
+                            <Typography style={{ fontSize: "15px" }}>
+                              {row.email}
+                            </Typography>{" "}
+                          </TableCell>
+                          <TableCell align="left">
+                            {" "}
+                            <Typography
+                              style={{ fontSize: "15px", width: "280px" }}
+                            >
+                              {row.linkedinURL}
+                            </Typography>{" "}
+                          </TableCell>
+                          <TableCell align="left">
+                            {" "}
+                            <Typography style={{ fontSize: "15px" }}>
+                              {row.company}
+                            </Typography>{" "}
+                          </TableCell>
+
+                          <TableCell align="left">
+                            {" "}
+                            <Typography style={{ fontSize: "15px" }}>
+                              {row.industry}
+                            </Typography>{" "}
+                          </TableCell>
+
+                          <TableCell align="left">
+                            {" "}
+                            <Typography style={{ fontSize: "15px" }}>
+                              {row.function}
+                            </Typography>{" "}
+                          </TableCell>
+
+                          <TableCell align="left">
+                            {" "}
+                            <Typography
+                              style={{ fontSize: "15px", width: "300px" }}
+                            >
+                              {row.recommendation}
+                              <span>View more</span>
+                            </Typography>{" "}
+                          </TableCell>
+
+                          <TableCell align="left">
+                            {" "}
+                            <Typography
+                              style={{
+                                fontWeight: "600",
+                                fontSize: "16px",
+                                color: "red",
+                              }}
+                            >
+                              Delete
+                            </Typography>{" "}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            <TablePagination
+              rowsPerPageOptions={[5, 10, 25]}
+              component="div"
+              count={data.length}
+              rowsPerPage={rowsPerPage}
+              page={page}
+              onChangePage={handleChangePage}
+              onChangeRowsPerPage={handleChangeRowsPerPage}
+            />
+          </Paper>
+
+          {/* <DeleteProduct
+						open={open}
+						data={DeleteUid}
+						setData={setData}
+						handleOpen={handleOpen}
+						setRefresh={setRefresh}
+						handleClose={handleClose}
+					/> */}
+        </>
+      )}
+    </div>
+  );
+}
+
+const AllBosses = () => {
+  const history = useNavigate();
+  let [data, setData] = React.useState([
+    {
+      name: "Segun Adebayo",
+      email: "segunadebayo@email.com",
+      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+      company: "Google",
+      industry: "Technology",
+      function: "Information Technology",
+      recommendation:
+        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+    },
+    {
+      name: "Segun Adebayo",
+      email: "segunadebayo@email.com",
+      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+      company: "Google",
+      industry: "Technology",
+      function: "Information Technology",
+      recommendation:
+        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+    },
+    {
+      name: "Segun Adebayo",
+      email: "segunadebayo@email.com",
+      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+      company: "Google",
+      industry: "Technology",
+      function: "Information Technology",
+      recommendation:
+        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+    },
+  ]);
+
+  return (
+    <React.Fragment>
+      {/* <Helmet title="Orders" /> */}
+
+      <Grid container spacing={6}>
+        <Grid item xs={12}>
+          <EnhancedTable data={data} setData={setData} />
+        </Grid>
+      </Grid>
+    </React.Fragment>
+  );
+};
+
+export default AllBosses;

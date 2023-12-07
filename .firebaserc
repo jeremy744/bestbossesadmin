@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "kalamazoo-admin"
+  },
+  "targets": {
+    "thebestlocaleats-b667d": {
+      "hosting": {
+        "Kalamazoo-V2": [
+          "thebestlocaleats-b667d"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
