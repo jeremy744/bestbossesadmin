@@ -112,16 +112,17 @@ export default function Sidebar({ Loading, Permissions }) {
   };
   const isAdmin = localStorage.getItem("uid");
 
-  const isAdminFunc = async () => {
-    const docRef = await getDoc(doc(db, "AppInfo", "settings"));
-    if (isAdmin != docRef.data().admin_uid) {
-      history({ pathname: "/" });
-    }
-    return null;
-  };
-  useEffect(() => {
-    isAdminFunc();
-  }, [isAdmin]);
+  // const isAdminFunc = async () => {
+  //   const docRef = await getDoc(doc(db, "AppInfo", "settings"));
+  //   if (isAdmin != docRef.data().admin_uid) {
+  //     history({ pathname: "/" });
+  //   }
+  //   return null;
+  // };
+  // useEffect(() => {
+  //   isAdminFunc();
+  // }, [isAdmin]);
+
   let newRoutes;
   if (routes) {
     // console.log(Permissions, routes)

@@ -95,7 +95,12 @@ function EnhancedTableHead(props) {
   };
 
   return (
-    <TableHead>
+    <TableHead
+      style={{
+        padding: "20px !important",
+        border: "2px solid black",
+      }}
+    >
       <TableRow>
         {headCells.map((headCell) => (
           <TableCell
@@ -113,7 +118,6 @@ function EnhancedTableHead(props) {
                   color: "#181C23",
                   fontWeight: 600,
                   fontSize: "15px",
-                  paddingY: "20px",
                 }}
               >
                 {headCell.label}
@@ -260,7 +264,7 @@ function EnhancedTable({ data, setData }) {
       ) : (
         <>
           <Paper
-            sx={{ width: "100%", overflow: "hidden" }}
+            sx={{ width: "100%" }}
             style={{
               boxShadow: "none !important",
               border: "1px solid rgba(76, 78, 100, 0.25)",

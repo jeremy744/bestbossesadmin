@@ -4,24 +4,24 @@ import Sidebar from "../Components/Sidebar";
 
 const ProtectedRoute = (props) => {
   const history = useNavigate();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [Loading, setLoading] = React.useState(false);
 
-  const checkUserToken = () => {
-    const Info = localStorage.getItem("uid");
+  //   const checkUserToken = () => {
+  //     const Info = localStorage.getItem("uid");
 
-    // const Info = "abcd";
-    if (!Info || Info === "undefined") {
-      setIsLoggedIn(false);
-      //   return history("/");
-    }
+  //     // const Info = "abcd";
+  //     if (!Info || Info === "undefined") {
+  //       setIsLoggedIn(false);
+  //       //   return history("/");
+  //     }
 
-    setIsLoggedIn(true);
-  };
+  //     setIsLoggedIn(true);
+  //   };
 
-  useEffect(() => {
-    checkUserToken();
-  }, [isLoggedIn]);
+  //   useEffect(() => {
+  //     checkUserToken();
+  //   }, [isLoggedIn]);
 
   return (
     <>

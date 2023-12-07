@@ -61,7 +61,7 @@ const Login = () => {
     event.preventDefault();
 
     try {
-      localStorage.setItem("uid", "12345");
+      localStorage.setItem("uid", "wdkmLKDNMAKLDNAODNASODNAOS");
       history({ pathname: "/dashboard/bosses_list" });
     } catch (e) {
       console.error(e);
