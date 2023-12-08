@@ -19,6 +19,8 @@
   overflow-y: scroll; /* Show scrollbar */
 }
 
+/* Vertical */
+
 .scrollbar::-webkit-scrollbar {
   width: 8px !important;
 }

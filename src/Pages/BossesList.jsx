@@ -22,34 +22,11 @@ import {
   CircularProgress,
 } from "@material-ui/core";
 
-import { green, orange, red } from "@material-ui/core/colors";
-import {
-  RemoveRedEye as RemoveRedEyeIcon,
-  Delete as DeleteIcon,
-  Edit as EditIcon,
-} from "@material-ui/icons";
 import { spacing } from "@material-ui/system";
 import SearchBar from "../Components/SearchBar";
-import { ExportToExcel } from "../Components/ExportToExcel";
-import ImportExcel from "../Components/ImportExcel";
-import { GetAllData } from "../NetworkCalls/Admin/ServerReq";
-const Divider = styled(MuiDivider)(spacing);
+import DeleteModal from "../Components/modals/DeleteModal";
+
 const Paper = styled(MuiPaper)(spacing);
-const Chip = styled(MuiChip)`
-  ${spacing};
-  background: ${(props) => props.shipped && green[500]};
-  background: ${(props) => props.processing && orange[700]};
-  background: ${(props) => props.cancelled && red[500]};
-  color: #fff;
-`;
-
-const Spacer = styled.div`
-  flex: 1 1 100%;
-`;
-
-const ToolbarTitle = styled.div`
-  min-width: 150px;
-`;
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -241,14 +218,12 @@ function EnhancedTable({ data, setData }) {
   };
   const history = useNavigate();
 
-  const [open, setOpen] = React.useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
+  const [deleteBossId, setDeleteBossId] = React.useState("");
 
-  const [DeleteUid, setDeleteUid] = useState("");
-  const handleOpen = () => {
-    setOpen(true);
-  };
-  const handleClose = () => {
-    setOpen(false);
+  const handleDeleteModalOpen = (bossId) => {
+    setDeleteBossId(bossId);
+    setOpenDeleteModal(true);
   };
 
   return (
@@ -377,6 +352,7 @@ function EnhancedTable({ data, setData }) {
                           <TableCell align="left">
                             {" "}
                             <p
+                              onClick={() => handleDeleteModalOpen(index)}
                               style={{
                                 fontWeight: "600",
                                 fontSize: "16px",
@@ -404,14 +380,13 @@ function EnhancedTable({ data, setData }) {
             />
           </Paper>
 
-          {/* <DeleteProduct
-						open={open}
-						data={DeleteUid}
-						setData={setData}
-						handleOpen={handleOpen}
-						setRefresh={setRefresh}
-						handleClose={handleClose}
-					/> */}
+          <DeleteModal
+            open={openDeleteModal}
+            handleClose={() => setOpenDeleteModal(false)}
+            bossId={deleteBossId}
+          >
+            hello
+          </DeleteModal>
         </>
       )}
     </div>
