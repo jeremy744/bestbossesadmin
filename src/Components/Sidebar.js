@@ -18,9 +18,6 @@ import Tooltip from "@material-ui/core/Tooltip";
 import { KeyboardBackspace } from "@material-ui/icons";
 import { logout } from "../utils/auth";
 import { routes } from "../Routes/RoutesName";
-import logo from "../Assets/riwa-admin-logo.svg";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebaseConfig";
 
 const drawerWidth = 240;
 
@@ -90,9 +87,8 @@ const useStyles = makeStyles((theme) => ({
 
   selectedLink: {
     display: "block",
-
-    width: "56px",
-    background: "#e7e7e7",
+    background: "#c4c7ff",
+    color: "#12188A",
   },
 }));
 
@@ -131,7 +127,8 @@ export default function Sidebar({ Loading, Permissions }) {
   }
 
   return (
-    <div className={classes.root}>
+    // <div className={`${classes.root} scrollbar`}>
+    <div className="scrollbar">
       <CssBaseline />
       <AppBar
         elevation={0}
@@ -140,23 +137,72 @@ export default function Sidebar({ Loading, Permissions }) {
           [classes.appBarShift]: open,
         })}
       >
-        <Toolbar>
-          <IconButton
-            // color='#fff'
-            aria-label="open drawer"
-            onClick={handleDrawerOpen}
-            edge="start"
-            className={clsx(classes.menuButton, {
-              [classes.hide]: open,
-            })}
+        <Toolbar
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
           >
-            <MenuIcon style={{ color: " #000" }} />
-          </IconButton>
-          <div className="sidebar-head">
+            <IconButton
+              // color='#fff'
+              aria-label="open drawer"
+              onClick={handleDrawerOpen}
+              edge="start"
+              className={clsx(classes.menuButton, {
+                [classes.hide]: open,
+              })}
+            >
+              <MenuIcon style={{ color: " #000" }} />
+            </IconButton>
             <img src="/assets/bosses__logo.svg" style={{ width: "70px" }} />
-            {/* <p style={{ color: "#fff", fontSize: "22px", fontWeight: "bold" }}>
-              The Best Bosses
-            </p> */}
+          </div>
+          <div
+            style={{
+              width: "fit-content",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "20px",
+            }}
+          >
+            <h1
+              style={{
+                fontSize: "16px",
+                fontWeight: "200",
+              }}
+            >
+              Hello, Alex
+            </h1>
+            <div
+              onClick={() => logout(history)}
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "10px",
+                borderRadius: "20px",
+                padding: "10px 15px",
+                border: "1px solid #232660",
+                cursor: "pointer",
+              }}
+            >
+              <img src="/assets/logout__icon.svg" alt="logo" />
+              <p
+                style={{
+                  color: "#232660",
+                }}
+              >
+                Logout
+              </p>
+            </div>
           </div>
         </Toolbar>
       </AppBar>
@@ -195,7 +241,7 @@ export default function Sidebar({ Loading, Permissions }) {
           </div>
           <Divider />
 
-          <List style={{ minHeight: "110vh" }}>
+          <List style={{ minHeight: "100vh" }}>
             {routes.map((route, ind) => {
               return (
                 <Link
@@ -209,58 +255,42 @@ export default function Sidebar({ Loading, Permissions }) {
                   }`}
                   to={"/dashboard/" + route.name.toLowerCase()}
                 >
-                  {/* {
-                      console.log(  location.pathname ==  `/dashboard/${route.name.toLowerCase()}`)
-                    }
-
-                        {
-                      console.log( `/dashboard/${route.name.toLowerCase()}`)
-                    }
-
-                      {
-                      console.log(   location.pathname)
-                    } */}
-
                   <Tooltip
                     title={route.title}
                     disableHoverListener={open}
                     placement="bottom-end"
                   >
-                    <ListItem style={{ marginTop: "15px" }} button>
+                    <ListItem className="sidebar__list" button>
                       {route?.src ? (
                         <>
                           <img src={route?.src} style={{ width: "27px" }} />
                         </>
                       ) : (
-                        <ListItemIcon>{route.icon}</ListItemIcon>
+                        <span
+                          style={{
+                            fontSize: "25px",
+                            marginRight: "15px",
+                          }}
+                        >
+                          {route.icon}
+                        </span>
                       )}
-                      <p
+                      <span
                         className="list-item"
-                        style={{ marginLeft: route?.src ? "25px" : "0px" }}
+                        style={{
+                          // marginLeft: route?.src ? "25px" : "0px",
+                          fontWeight: "500",
+                          marginBottom: "3px",
+                        }}
                       >
                         {route.title}
-                      </p>
+                      </span>
                     </ListItem>
                   </Tooltip>
                 </Link>
               );
               // )
             })}
-
-            <div className="links logout">
-              <Tooltip title="Logout" disableHoverListener={open}>
-                <ListItem
-                  onClick={() => logout(history)}
-                  style={{ marginTop: "15px" }}
-                  button
-                >
-                  <ListItemIcon>
-                    <KeyboardBackspace />
-                  </ListItemIcon>
-                  <p className="list-item">Logout</p>
-                </ListItem>
-              </Tooltip>
-            </div>
           </List>
         </Drawer>
       )}

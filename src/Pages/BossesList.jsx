@@ -95,15 +95,11 @@ function EnhancedTableHead(props) {
   };
 
   return (
-    <TableHead
-      style={{
-        padding: "20px !important",
-        border: "2px solid black",
-      }}
-    >
+    <TableHead>
       <TableRow>
         {headCells.map((headCell) => (
           <TableCell
+            sx={{ height: 100 }}
             key={headCell.id}
             align={headCell.alignment}
             padding={headCell.disablePadding ? "none" : "default"}
@@ -278,7 +274,7 @@ function EnhancedTable({ data, setData }) {
               category={category}
             /> */}
 
-            <TableContainer style={{ height: "72vh" }}>
+            <TableContainer style={{ height: "70vh" }}>
               <Table
                 aria-labelledby="tableTitle"
                 size={"small"}
@@ -318,7 +314,7 @@ function EnhancedTable({ data, setData }) {
                           <TableCell align="left">
                             {" "}
                             <Typography
-                              style={{ fontSize: "15px", width: "100px" }}
+                              style={{ fontSize: "15px", width: "150px" }}
                             >
                               {row.name}
                             </Typography>{" "}
@@ -353,7 +349,9 @@ function EnhancedTable({ data, setData }) {
 
                           <TableCell align="left">
                             {" "}
-                            <Typography style={{ fontSize: "15px" }}>
+                            <Typography
+                              style={{ fontSize: "15px", width: "220px" }}
+                            >
                               {row.function}
                             </Typography>{" "}
                           </TableCell>
@@ -364,21 +362,30 @@ function EnhancedTable({ data, setData }) {
                               style={{ fontSize: "15px", width: "300px" }}
                             >
                               {row.recommendation}
-                              <span>View more</span>
+                              <span
+                                style={{
+                                  color: "#12188A",
+                                  fontWeight: "bold",
+                                  cursor: "pointer",
+                                }}
+                              >
+                                View more
+                              </span>
                             </Typography>{" "}
                           </TableCell>
 
                           <TableCell align="left">
                             {" "}
-                            <Typography
+                            <p
                               style={{
                                 fontWeight: "600",
                                 fontSize: "16px",
                                 color: "red",
+                                cursor: "pointer",
                               }}
                             >
                               Delete
-                            </Typography>{" "}
+                            </p>{" "}
                           </TableCell>
                         </TableRow>
                       );

@@ -1,11 +1,28 @@
 import BossesList from "../Pages/BossesList.jsx";
-import DashboardIcon from "@mui/icons-material/Dashboard";
+import EmployeesList from "../Pages/EmployeesList.jsx";
+import PendingRequests from "../Pages/PendingRequests.jsx";
+import BadgeIcon from "@mui/icons-material/Badge";
+import AccessTimeFilledIcon from "@mui/icons-material/AccessTimeFilled";
+import { IoMdListBox } from "react-icons/io";
+
 export const routes = [
   {
     title: "Bosses List",
     name: "Bosses_List",
-    icon: <DashboardIcon />,
+    icon: <IoMdListBox />,
     component: <BossesList />,
+  },
+  {
+    title: "Employees List",
+    name: "Employees_List",
+    icon: <BadgeIcon />,
+    component: <EmployeesList />,
+  },
+  {
+    title: "Pending Requests",
+    name: "Pending_Requests",
+    icon: <AccessTimeFilledIcon />,
+    component: <PendingRequests />,
   },
 ];
 

@@ -98,14 +98,12 @@ const Login = () => {
         className="main_container"
         style={{
           display: "flex",
+          flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
         }}
       >
-        {/* <div className='header'>
-          <h1>Welcome</h1>
-        </div> */}
-
+        <img src="/assets/login__logo.svg" alt="logo" />
         <div className="login_container">
           <div
             style={{
@@ -114,28 +112,72 @@ const Login = () => {
               textAlign: "center",
             }}
           >
-            <h1>Welcome</h1>
-            <Typography sx={{ color: "#757575" }}>
-              The Best Bosses Dashboard
-            </Typography>
+            <h1
+              style={{
+                fontWeight: "bold",
+              }}
+            >
+              Admin Panel
+            </h1>
+            <h3
+              style={{
+                fontWeight: "100",
+                color: "#181C23",
+              }}
+            >
+              Login in with your credentials
+            </h3>
           </div>
           <form onSubmit={handleSubmit} style={{ width: "90%" }}>
             <div className="textfields_div">
-              <InputField
+              <p
+                style={{
+                  color: "#181C23",
+                  fontWeight: "bold",
+                }}
+              >
+                Email
+              </p>
+
+              <input
+                style={{
+                  width: "100%",
+                  padding: "12px 0",
+                  borderBottom: "1px solid #757B85",
+                  outline: "none",
+                }}
                 type="email"
+                required
                 name="admin_email"
                 value={data.admin_email}
-                placeholder={"Email"}
+                placeholder="Enter your email address"
                 onChange={handleChange}
               />
             </div>
 
             <div className="textfields_div">
-              <InputField
+              <p
+                style={{
+                  color: "#181C23",
+                  fontWeight: "bold",
+                }}
+              >
+                Password
+              </p>
+
+              <input
+                style={{
+                  width: "100%",
+
+                  padding: "12px 0",
+                  borderBottom: "1px solid #757B85",
+                  outline: "none",
+                }}
                 type="password"
+                required
+                placeholder="Enter your password"
                 name="admin_password"
                 value={data.admin_password}
-                placeholder={"Password"}
                 onChange={handleChange}
               />
             </div>
