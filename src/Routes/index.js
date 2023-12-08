@@ -4,13 +4,14 @@ import {
   Switch,
   Route,
   Routes,
-  useNavigate,
+  useLocation,
 } from "react-router-dom";
 import Login from "../Pages/Login";
 import ProtectedRoute from "../utils/ProtectedRoute";
+
 import { Addroutes, Editroutes, routes } from "./RoutesName";
 
-const AppRoutes = (props) => {
+const AppRoutes = () => {
   return (
     <div>
       <BrowserRouter>

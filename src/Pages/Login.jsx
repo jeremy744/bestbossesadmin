@@ -1,22 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { TextField, Typography } from "@mui/material";
 import "./Login.css";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut,
-} from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
-import logo from "../Assets/riwa-admin-logo.svg";
-import InputField from "../Components/inputfield";
 import ButtonComponent from "../Components/buttton";
-import axios from "axios";
-import { GetSingleData, SignIn } from "../NetworkCalls/Admin/ServerReq";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebaseConfig";
-import { toast } from "react-toastify";
+import Footer from "../Components/Footer";
 
 const Login = () => {
   const history = useNavigate();
@@ -101,13 +90,21 @@ const Login = () => {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
+          position: "relative",
         }}
       >
-        <img src="/assets/login__logo.svg" alt="logo" />
+        <img
+          src="/assets/login__logo.svg"
+          alt="logo"
+          style={{
+            width: "200px",
+            marginBottom: "15px",
+          }}
+        />
         <div className="login_container">
           <div
             style={{
-              margin: "40px 20px 10px 20px",
+              margin: "40px 30px 20px 30px",
               width: "100%",
               textAlign: "center",
             }}
@@ -197,6 +194,9 @@ const Login = () => {
             </div>
           </form>
         </div>
+
+        {/* Footer */}
+        <Footer />
       </div>
     </>
   );
