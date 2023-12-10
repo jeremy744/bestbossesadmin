@@ -275,16 +275,18 @@ export default function Sidebar({ Loading, Permissions }) {
                           {route.icon}
                         </span>
                       )}
-                      <span
-                        className="list-item"
-                        style={{
-                          // marginLeft: route?.src ? "25px" : "0px",
-                          fontWeight: "500",
-                          marginBottom: "3px",
-                        }}
-                      >
-                        {route.title}
-                      </span>
+                      {open && (
+                        <span
+                          className="list-item"
+                          style={{
+                            // marginLeft: route?.src ? "25px" : "0px",
+                            fontWeight: "500",
+                            marginBottom: "3px",
+                          }}
+                        >
+                          {route.title}
+                        </span>
+                      )}
                     </ListItem>
                   </Tooltip>
                 </Link>

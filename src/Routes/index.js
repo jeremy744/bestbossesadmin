@@ -13,22 +13,20 @@ import { Addroutes, Editroutes, routes } from "./RoutesName";
 
 const AppRoutes = () => {
   return (
-    <div>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Login />} />
-          {/* <Routes> */}
-          {routes.map((route, ind) => {
-            return (
-              <Route
-                path={"/dashboard/" + route.name.toLocaleLowerCase()}
-                element={<ProtectedRoute> {route.component} </ProtectedRoute>}
-              />
-            );
-          })}
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        {/* <Routes> */}
+        {routes.map((route, ind) => {
+          return (
+            <Route
+              path={"/dashboard/" + route.name.toLocaleLowerCase()}
+              element={<ProtectedRoute> {route.component} </ProtectedRoute>}
+            />
+          );
+        })}
+      </Routes>
+    </BrowserRouter>
   );
 };
 

@@ -99,6 +99,7 @@ const Login = () => {
           style={{
             width: "200px",
             marginBottom: "15px",
+            marginTop: "-40px",
           }}
         />
         <div className="login_container">

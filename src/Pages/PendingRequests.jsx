@@ -33,6 +33,7 @@ import SearchBar from "../Components/SearchBar";
 import { ExportToExcel } from "../Components/ExportToExcel";
 import ImportExcel from "../Components/ImportExcel";
 import { GetAllData } from "../NetworkCalls/Admin/ServerReq";
+import DeleteModal from "../Components/modals/DeleteModal";
 const Divider = styled(MuiDivider)(spacing);
 const Paper = styled(MuiPaper)(spacing);
 const Chip = styled(MuiChip)`
@@ -239,16 +240,13 @@ function EnhancedTable({ data, setData }) {
     console.log(filteredRows);
     setData(filteredRows);
   };
-  const history = useNavigate();
+  const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
+  const [deleteBossId, setDeleteBossId] = React.useState("");
+  const [isExpanded, setIsExpanded] = React.useState(false);
 
-  const [open, setOpen] = React.useState(false);
-
-  const [DeleteUid, setDeleteUid] = useState("");
-  const handleOpen = () => {
-    setOpen(true);
-  };
-  const handleClose = () => {
-    setOpen(false);
+  const handleDeleteModalOpen = (bossId) => {
+    setDeleteBossId(bossId);
+    setOpenDeleteModal(true);
   };
 
   return (
@@ -277,7 +275,7 @@ function EnhancedTable({ data, setData }) {
             <TableContainer style={{ height: "70vh" }}>
               <Table
                 aria-labelledby="tableTitle"
-                size={"small"}
+                size={"large"}
                 aria-label="enhanced table"
               >
                 <EnhancedTableHead
@@ -361,15 +359,20 @@ function EnhancedTable({ data, setData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "300px" }}
                             >
-                              {row.recommendation}
+                              {isExpanded
+                                ? row.recommendation
+                                : `${row.recommendation.slice(0, 40)}`}
                               <span
+                                onClick={() => setIsExpanded(!isExpanded)}
                                 style={{
                                   color: "#12188A",
                                   fontWeight: "bold",
                                   cursor: "pointer",
+                                  fontSize: "13px",
+                                  marginLeft: "5px",
                                 }}
                               >
-                                View more
+                                {isExpanded ? "Show less" : "View more"}
                               </span>
                             </Typography>{" "}
                           </TableCell>
@@ -395,6 +398,7 @@ function EnhancedTable({ data, setData }) {
                                 Approve
                               </p>{" "}
                               <p
+                                onClick={() => handleDeleteModalOpen(index)}
                                 style={{
                                   fontWeight: "600",
                                   fontSize: "16px",
@@ -423,14 +427,64 @@ function EnhancedTable({ data, setData }) {
             />
           </Paper>
 
-          {/* <DeleteProduct
-						open={open}
-						data={DeleteUid}
-						setData={setData}
-						handleOpen={handleOpen}
-						setRefresh={setRefresh}
-						handleClose={handleClose}
-					/> */}
+          <DeleteModal
+            open={openDeleteModal}
+            handleClose={() => setOpenDeleteModal(false)}
+            bossId={deleteBossId}
+          >
+            <h1
+              style={{
+                fontSize: "22px",
+                fontWeight: "bold",
+                fontFamily: "Urbanist",
+              }}
+            >
+              Delete?
+            </h1>
+            <p
+              style={{
+                marginTop: "10px",
+                fontSize: "16px",
+                fontFamily: "Urbanist",
+              }}
+            >
+              Are you sure you want to delete?
+            </p>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                alignItems: "center",
+                gap: "1rem",
+                marginTop: "1rem",
+              }}
+            >
+              <p
+                onClick={() => setOpenDeleteModal(false)}
+                style={{
+                  textDecoration: "underline",
+                  color: "#12188A",
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </p>
+
+              <p
+                onClick={() => setOpenDeleteModal(false)}
+                style={{
+                  padding: "8px 22px",
+                  borderRadius: "30px",
+                  backgroundColor: "#12188A",
+                  color: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                Delete
+              </p>
+            </div>
+          </DeleteModal>
         </>
       )}
     </div>

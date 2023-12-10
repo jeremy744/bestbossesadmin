@@ -5,13 +5,12 @@ const style = {
   top: "50%",
   left: "50%",
   transform: "translate(-50%, -50%)",
-  width: 600,
+  width: 400,
   bgcolor: "background.paper",
-  borderRadius: "10px",
+  borderRadius: "20px",
   boxShadow: 24,
-  pt: 2,
-  px: 10,
-  pb: 3,
+  py: 4,
+  px: 5,
 };
 
 const DeleteModal = ({ open, handleClose, children }) => {
