@@ -1,9 +1,15 @@
 import axios from "axios";
 
+const environment = "dev";
+
+export const apiUrl =
+  environment === "dev"
+    ? "http://localhost:5000/"
+    : "https://bestbosses-backend-1831f6420b27.herokuapp.com/";
 
 export const axiosInstance = axios.create({
-  baseURL: "https://riwa-backend-7a251027bbd5.herokuapp.com/",
-  // baseURL: "http://localhost:5000/",
+  //   baseURL: "https://riwa-backend-7a251027bbd5.herokuapp.com/",
+  baseURL: apiUrl,
 });
 
 axiosInstance.interceptors.request.use(
@@ -16,7 +22,7 @@ axiosInstance.interceptors.request.use(
   },
   function (err) {
     return Promise.reject(err);
-  },
+  }
 );
 axiosInstance.interceptors.response.use(
   function (config) {
@@ -27,6 +33,5 @@ axiosInstance.interceptors.response.use(
       window.location.href = "/";
       return Promise.reject(err);
     }
-  },
+  }
 );
-

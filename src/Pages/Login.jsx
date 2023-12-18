@@ -6,6 +6,9 @@ import ButtonComponent from "../Components/buttton";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import Footer from "../Components/Footer";
+import { LoginUser } from "../NetworkCalls/Products/ServerReq";
+import { apiUrl, axiosInstance } from "../axios";
+import axios from "axios";
 
 const Login = () => {
   const history = useNavigate();
@@ -13,8 +16,8 @@ const Login = () => {
   const [Error, setError] = useState("");
 
   const [data, setData] = useState({
-    admin_email: "",
-    admin_password: "",
+    email: "",
+    password: "",
   });
 
   const isAdmin = localStorage.getItem("uid");
@@ -46,43 +49,73 @@ const Login = () => {
 
   // }
 
+  // const handleSubmit = async (event) => {
+  //   event.preventDefault();
+
+  //   try {
+  //     localStorage.setItem("uid", "wdkmLKDNMAKLDNAODNASODNAOS");
+  //     history({ pathname: "/dashboard/bosses_list" });
+  //   } catch (e) {
+  //     console.error(e);
+  //   }
+  // };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
-
+    setLoader(true);
+    setError("");
     try {
-      localStorage.setItem("uid", "wdkmLKDNMAKLDNAODNASODNAOS");
-      history({ pathname: "/dashboard/bosses_list" });
-    } catch (e) {
-      console.error(e);
+      const response = await axios.post(`${apiUrl}user/loginAdmin`, data);
+      console.log("response", response);
+      if (response?.data?.success) {
+        console.log("---: ", response.data.data);
+        let user = {
+          userId: response.data.data.userId,
+          token: response?.data.data.token,
+        };
+
+        localStorage.setItem("info", JSON.stringify(user));
+        history({ pathname: "/dashboard/bosses_list" });
+        setLoader(false);
+      }
+    } catch (error) {
+      console.log("errorerror: ", error);
+      console.log("errorerror: ", error.response.data.response.message);
+      setLoader(true);
+      setError(error.response.data.response.message);
+    } finally {
+      setLoader(false);
     }
   };
 
-  //   const handleSubmit = async (event) => {
-  //     event.preventDefault();
-  //     setLoader(true);
-  //     setError("");
-  //     try {
-  //       const response = await GetSingleData("AppInfo", "settings");
-  //       if (
-  //         response.admin_email === data.admin_email &&
-  //         response.admin_password === data.admin_password
-  //       ) {
-  //         localStorage.setItem("uid", response.admin_uid);
-  //         history({ pathname: "/dashboard/resturants" });
-  //         setLoader(false);
-  //       } else {
-  //         toast.error("Invalid credentials");
-  //       }
-  //     } catch (error) {
-  //       setLoader(true);
-  //       setError(error);
-  //     } finally {
+  // const handleSubmit = async (event) => {
+  //   event.preventDefault();
+  //   setLoader(true);
+  //   setError("");
+  //   try {
+  //     const response = await GetSingleData("AppInfo", "settings");
+  //     if (
+  //       response.admin_email === data.admin_email &&
+  //       response.admin_password === data.admin_password
+  //     ) {
+  //       localStorage.setItem("uid", response.admin_uid);
+  //       history({ pathname: "/dashboard/resturants" });
   //       setLoader(false);
+  //     } else {
+  //       toast.error("Invalid credentials");
   //     }
-  //   };
+  //   } catch (error) {
+  //     setLoader(true);
+  //     setError(error);
+  //   } finally {
+  //     setLoader(false);
+  //   }
+  // };
 
   return (
     <>
+      {/* {Error && <div>{Error}</div>} */}
+
       <div
         className="main_container"
         style={{
@@ -146,8 +179,8 @@ const Login = () => {
                 }}
                 type="email"
                 required
-                name="admin_email"
-                value={data.admin_email}
+                name="email"
+                value={data.email}
                 placeholder="Enter your email address"
                 onChange={handleChange}
               />
@@ -174,8 +207,8 @@ const Login = () => {
                 type="password"
                 required
                 placeholder="Enter your password"
-                name="admin_password"
-                value={data.admin_password}
+                name="password"
+                value={data.password}
                 onChange={handleChange}
               />
             </div>

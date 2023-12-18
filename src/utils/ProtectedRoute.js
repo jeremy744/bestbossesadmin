@@ -7,21 +7,22 @@ const ProtectedRoute = (props) => {
   const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [Loading, setLoading] = React.useState(false);
 
-  //   const checkUserToken = () => {
-  //     const Info = localStorage.getItem("uid");
+  const checkUserToken = () => {
+    const Info = localStorage.getItem("info");
+    const userToken = JSON.parse(Info)?.token;
+    // console.log("--- ", Info, userToken);
 
-  //     // const Info = "abcd";
-  //     if (!Info || Info === "undefined") {
-  //       setIsLoggedIn(false);
-  //       //   return history("/");
-  //     }
+    if (!userToken || userToken === "undefined") {
+      setIsLoggedIn(false);
+      return history("/");
+    }
 
-  //     setIsLoggedIn(true);
-  //   };
+    setIsLoggedIn(true);
+  };
 
-  //   useEffect(() => {
-  //     checkUserToken();
-  //   }, [isLoggedIn]);
+  useEffect(() => {
+    checkUserToken();
+  }, [isLoggedIn]);
 
   return (
     <>

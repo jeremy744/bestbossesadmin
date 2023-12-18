@@ -1,4 +1,4 @@
 export const logout = (history) => {
-   window.localStorage.removeItem("uid")
-   history('/')
+  window.localStorage.removeItem("info");
+  history("/");
 };
