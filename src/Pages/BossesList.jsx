@@ -25,6 +25,7 @@ import {
 import { spacing } from "@material-ui/system";
 import SearchBar from "../Components/SearchBar";
 import DeleteModal from "../Components/modals/DeleteModal";
+import { GetAllData } from "../NetworkCalls/Products/ServerReq";
 
 const Paper = styled(MuiPaper)(spacing);
 
@@ -61,7 +62,7 @@ const headCells = [
   { id: "Company", alignment: "left", label: "Company" },
   { id: "Industry", alignment: "left", label: "Industry" },
   { id: "Function", alignment: "left", label: "Function" },
-  { id: "Recommendation", alignment: "left", label: "Recommendation" },
+  // { id: "Recommendation", alignment: "left", label: "Recommendation" },
   { id: "Action", alignment: "left", label: "Action" },
 ];
 
@@ -201,7 +202,7 @@ function EnhancedTable({ data, setData }) {
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
   const emptyRows =
-    rowsPerPage - Math.min(rowsPerPage, data.length - page * rowsPerPage);
+    rowsPerPage - Math.min(rowsPerPage, data?.length - page * rowsPerPage);
 
   const handleSearch = (val) => {
     console.log(val);
@@ -260,13 +261,13 @@ function EnhancedTable({ data, setData }) {
                   orderBy={orderBy}
                   onSelectAllClick={handleSelectAllClick}
                   onRequestSort={handleRequestSort}
-                  rowCount={data.length}
+                  rowCount={data?.length}
                 />
                 <TableBody>
                   {stableSort(data, getComparator(order, orderBy))
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                     .map((row, index) => {
-                      const isItemSelected = isSelected(row.id);
+                      const isItemSelected = isSelected(row?._id);
                       return (
                         <TableRow
                           // onClick={()=>history("/dashboard/add_menu")}
@@ -275,7 +276,7 @@ function EnhancedTable({ data, setData }) {
                           role="checkbox"
                           aria-checked={isItemSelected}
                           tabIndex={-1}
-                          key={`${row.id}-${index}`}
+                          key={`${row?._id}-${index}`}
                           selected={isItemSelected}
                         >
                           {/* <TableCell align="left">
@@ -290,13 +291,13 @@ function EnhancedTable({ data, setData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "150px" }}
                             >
-                              {row.name}
+                              {row?.bossName}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row.email}
+                              {row?.email}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
@@ -304,20 +305,20 @@ function EnhancedTable({ data, setData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "280px" }}
                             >
-                              {row.linkedinURL}
+                              {row?.profileUrl}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row.company}
+                              {row?.companyName}
                             </Typography>{" "}
                           </TableCell>
 
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row.industry}
+                              {row?.industry}
                             </Typography>{" "}
                           </TableCell>
 
@@ -326,11 +327,11 @@ function EnhancedTable({ data, setData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "220px" }}
                             >
-                              {row.function}
+                              {row?.function}
                             </Typography>{" "}
                           </TableCell>
 
-                          <TableCell align="left">
+                          {/* <TableCell align="left">
                             {" "}
                             <Typography
                               style={{ fontSize: "15px", width: "300px" }}
@@ -351,7 +352,7 @@ function EnhancedTable({ data, setData }) {
                                 {isExpanded ? "Show less" : "View more"}
                               </span>
                             </Typography>{" "}
-                          </TableCell>
+                          </TableCell> */}
 
                           <TableCell align="left">
                             {" "}
@@ -450,48 +451,81 @@ function EnhancedTable({ data, setData }) {
 
 const AllBosses = () => {
   const history = useNavigate();
-  let [data, setData] = React.useState([
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-      company: "Google",
-      industry: "Technology",
-      function: "Information Technology",
-      recommendation:
-        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-    },
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-      company: "Google",
-      industry: "Technology",
-      function: "Information Technology",
-      recommendation:
-        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-    },
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-      company: "Google",
-      industry: "Technology",
-      function: "Information Technology",
-      recommendation:
-        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-    },
-  ]);
+  // let [data, setData] = React.useState([
+  //   {
+  //     name: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+  //     company: "Google",
+  //     industry: "Technology",
+  //     function: "Information Technology",
+  //     recommendation:
+  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+  //   },
+  //   {
+  //     name: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+  //     company: "Google",
+  //     industry: "Technology",
+  //     function: "Information Technology",
+  //     recommendation:
+  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+  //   },
+  //   {
+  //     name: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+  //     company: "Google",
+  //     industry: "Technology",
+  //     function: "Information Technology",
+  //     recommendation:
+  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+  //   },
+  // ]);
+
+  const [loader, setLoader] = useState(true);
+  const [data, setData] = useState();
+  const [error, setError] = useState();
+  useEffect(() => {
+    getData();
+  }, []);
+
+  const getData = async () => {
+    try {
+      setLoader(true);
+      const Info = localStorage.getItem("info");
+      const userId = JSON.parse(Info)?.userId;
+      console.log("userIddddddddddd: ", userId);
+
+      const response = await GetAllData(`boss/allBosses?userId=${userId}`);
+
+      console.log("response: ", response);
+      setData(response);
+      // setFixedData(response);
+    } catch (err) {
+      console.log(err);
+      setError("No Boss Record Found");
+    } finally {
+      setLoader(false);
+    }
+  };
 
   return (
     <React.Fragment>
       {/* <Helmet title="Orders" /> */}
 
-      <Grid container spacing={6}>
-        <Grid item xs={12}>
-          <EnhancedTable data={data} setData={setData} />
-        </Grid>
-      </Grid>
+      {error && <div>{error}</div>}
+      {!error &&
+        (loader ? (
+          <div>Loading Data...</div>
+        ) : (
+          <Grid container spacing={6}>
+            <Grid item xs={12}>
+              <EnhancedTable data={data} setData={setData} />
+            </Grid>
+          </Grid>
+        ))}
     </React.Fragment>
   );
 };

@@ -32,8 +32,9 @@ import { spacing } from "@material-ui/system";
 import SearchBar from "../Components/SearchBar";
 import { ExportToExcel } from "../Components/ExportToExcel";
 import ImportExcel from "../Components/ImportExcel";
-import { GetAllData } from "../NetworkCalls/Admin/ServerReq";
 import DeleteModal from "../Components/modals/DeleteModal";
+import { GetAllData } from "../NetworkCalls/Products/ServerReq";
+import ApproveModal from "../Components/modals/ApproveModal";
 const Divider = styled(MuiDivider)(spacing);
 const Paper = styled(MuiPaper)(spacing);
 const Chip = styled(MuiChip)`
@@ -69,7 +70,7 @@ function getComparator(order, orderBy) {
 }
 
 function stableSort(array, comparator) {
-  const stabilizedThis = array.map((el, index) => [el, index]);
+  const stabilizedThis = array?.map((el, index) => [el, index]);
   stabilizedThis.sort((a, b) => {
     const order = comparator(a[0], b[0]);
     if (order !== 0) return order;
@@ -80,11 +81,7 @@ function stableSort(array, comparator) {
 
 const headCells = [
   { id: "Boss Name", alignment: "left", label: "Boss Name" },
-  { id: "Email", alignment: "left", label: "Email" },
-  { id: "LinkedIn URL", alignment: "left", label: "LinkedIn URL" },
-  { id: "Company", alignment: "left", label: "Company" },
-  { id: "Industry", alignment: "left", label: "Industry" },
-  { id: "Function", alignment: "left", label: "Function" },
+  { id: "User Name", alignment: "left", label: "Boss Name" },
   { id: "Recommendation", alignment: "left", label: "Recommendation" },
   { id: "Action", alignment: "left", label: "Action" },
 ];
@@ -187,7 +184,7 @@ function EnhancedTable({ data, setData }) {
 
   const handleSelectAllClick = (event) => {
     if (event.target.checked) {
-      const newSelecteds = data.map((n) => n.id);
+      const newSelecteds = data?.map((n) => n.id);
       setSelected(newSelecteds);
       return;
     }
@@ -226,7 +223,7 @@ function EnhancedTable({ data, setData }) {
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
   const emptyRows =
-    rowsPerPage - Math.min(rowsPerPage, data.length - page * rowsPerPage);
+    rowsPerPage - Math.min(rowsPerPage, data?.length - page * rowsPerPage);
 
   const handleSearch = (val) => {
     console.log(val);
@@ -241,12 +238,18 @@ function EnhancedTable({ data, setData }) {
     setData(filteredRows);
   };
   const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
+  const [openApproveModal, setOpenApproveModal] = React.useState(false);
   const [deleteBossId, setDeleteBossId] = React.useState("");
   const [isExpanded, setIsExpanded] = React.useState(false);
 
   const handleDeleteModalOpen = (bossId) => {
     setDeleteBossId(bossId);
     setOpenDeleteModal(true);
+  };
+
+  const handleApproveModalOpen = (bossId) => {
+    setDeleteBossId(bossId);
+    setOpenApproveModal(true);
   };
 
   return (
@@ -284,13 +287,13 @@ function EnhancedTable({ data, setData }) {
                   orderBy={orderBy}
                   onSelectAllClick={handleSelectAllClick}
                   onRequestSort={handleRequestSort}
-                  rowCount={data.length}
+                  rowCount={data?.length}
                 />
                 <TableBody>
                   {stableSort(data, getComparator(order, orderBy))
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                     .map((row, index) => {
-                      const isItemSelected = isSelected(row.id);
+                      const isItemSelected = isSelected(row?._id);
                       return (
                         <TableRow
                           // onClick={()=>history("/dashboard/add_menu")}
@@ -299,7 +302,7 @@ function EnhancedTable({ data, setData }) {
                           role="checkbox"
                           aria-checked={isItemSelected}
                           tabIndex={-1}
-                          key={`${row.id}-${index}`}
+                          key={`${row?._id}-${index}`}
                           selected={isItemSelected}
                         >
                           {/* <TableCell align="left">
@@ -314,54 +317,23 @@ function EnhancedTable({ data, setData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "150px" }}
                             >
-                              {row.name}
+                              {row?.userId?.username}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row.email}
+                              {row?.bossId?.bossName}
                             </Typography>{" "}
                           </TableCell>
-                          <TableCell align="left">
-                            {" "}
-                            <Typography
-                              style={{ fontSize: "15px", width: "280px" }}
-                            >
-                              {row.linkedinURL}
-                            </Typography>{" "}
-                          </TableCell>
-                          <TableCell align="left">
-                            {" "}
-                            <Typography style={{ fontSize: "15px" }}>
-                              {row.company}
-                            </Typography>{" "}
-                          </TableCell>
-
-                          <TableCell align="left">
-                            {" "}
-                            <Typography style={{ fontSize: "15px" }}>
-                              {row.industry}
-                            </Typography>{" "}
-                          </TableCell>
-
-                          <TableCell align="left">
-                            {" "}
-                            <Typography
-                              style={{ fontSize: "15px", width: "220px" }}
-                            >
-                              {row.function}
-                            </Typography>{" "}
-                          </TableCell>
-
                           <TableCell align="left">
                             {" "}
                             <Typography
                               style={{ fontSize: "15px", width: "300px" }}
                             >
                               {isExpanded
-                                ? row.recommendation
-                                : `${row.recommendation.slice(0, 40)}`}
+                                ? row?.recommendation
+                                : `${row?.recommendation.slice(0, 40)}`}
                               <span
                                 onClick={() => setIsExpanded(!isExpanded)}
                                 style={{
@@ -378,16 +350,16 @@ function EnhancedTable({ data, setData }) {
                           </TableCell>
 
                           <TableCell align="left">
+                            {" "}
                             <div
                               style={{
                                 display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
                                 gap: "20px",
                                 fontFamily: "Urbanist",
                               }}
                             >
                               <p
+                                onClick={() => handleApproveModalOpen(index)}
                                 style={{
                                   fontWeight: "600",
                                   fontSize: "16px",
@@ -485,6 +457,65 @@ function EnhancedTable({ data, setData }) {
               </p>
             </div>
           </DeleteModal>
+
+          <ApproveModal
+            open={openApproveModal}
+            handleClose={() => setOpenApproveModal(false)}
+            bossId={deleteBossId}
+          >
+            <h1
+              style={{
+                fontSize: "22px",
+                fontWeight: "bold",
+                fontFamily: "Urbanist",
+              }}
+            >
+              Approve?
+            </h1>
+            <p
+              style={{
+                marginTop: "10px",
+                fontSize: "16px",
+                fontFamily: "Urbanist",
+              }}
+            >
+              Are you sure you want to Approve?
+            </p>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                alignItems: "center",
+                gap: "1rem",
+                marginTop: "1rem",
+              }}
+            >
+              <p
+                onClick={() => setOpenApproveModal(false)}
+                style={{
+                  textDecoration: "underline",
+                  color: "#12188A",
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </p>
+
+              <p
+                onClick={() => setOpenApproveModal(false)}
+                style={{
+                  padding: "8px 22px",
+                  borderRadius: "30px",
+                  backgroundColor: "#12188A",
+                  color: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                Approve
+              </p>
+            </div>
+          </ApproveModal>
         </>
       )}
     </div>
@@ -493,48 +524,83 @@ function EnhancedTable({ data, setData }) {
 
 const PendingRequests = () => {
   const history = useNavigate();
-  let [data, setData] = React.useState([
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-      company: "Google",
-      industry: "Technology",
-      function: "Information Technology",
-      recommendation:
-        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-    },
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-      company: "Google",
-      industry: "Technology",
-      function: "Information Technology",
-      recommendation:
-        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-    },
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-      company: "Google",
-      industry: "Technology",
-      function: "Information Technology",
-      recommendation:
-        "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-    },
-  ]);
+  // let [data, setData] = React.useState([
+  //   {
+  //     name: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+  //     company: "Google",
+  //     industry: "Technology",
+  //     function: "Information Technology",
+  //     recommendation:
+  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+  //   },
+  //   {
+  //     name: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+  //     company: "Google",
+  //     industry: "Technology",
+  //     function: "Information Technology",
+  //     recommendation:
+  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+  //   },
+  //   {
+  //     name: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
+  //     company: "Google",
+  //     industry: "Technology",
+  //     function: "Information Technology",
+  //     recommendation:
+  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
+  //   },
+  // ]);
+
+  const [loader, setLoader] = useState(true);
+  const [data, setData] = useState();
+  const [error, setError] = useState();
+
+  useEffect(() => {
+    getData();
+  }, []);
+
+  const getData = async () => {
+    try {
+      setLoader(true);
+      const Info = localStorage.getItem("info");
+      const userId = JSON.parse(Info)?.userId;
+      console.log("userIddddddddddd: ", userId);
+
+      const response = await GetAllData(
+        `recommendation/allPendingRecommendations?userId=${userId}`
+      );
+
+      console.log("response: ", response);
+      setData(response);
+      // setFixedData(response);
+    } catch (err) {
+      setError("No Pending Request Found");
+      console.log("catch err: ", err);
+    } finally {
+      setLoader(false);
+    }
+  };
 
   return (
     <React.Fragment>
       {/* <Helmet title="Orders" /> */}
-
-      <Grid container spacing={6}>
-        <Grid item xs={12}>
-          <EnhancedTable data={data} setData={setData} />
-        </Grid>
-      </Grid>
+      {error && <div>{error}</div>}
+      {!error &&
+        (loader ? (
+          <div>Loading Data...</div>
+        ) : (
+          <Grid container spacing={6}>
+            <Grid item xs={12}>
+              <EnhancedTable data={data} setData={setData} />
+            </Grid>
+          </Grid>
+        ))}
     </React.Fragment>
   );
 };

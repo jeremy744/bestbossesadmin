@@ -22,14 +22,6 @@ const Login = () => {
 
   const isAdmin = localStorage.getItem("uid");
 
-  const isAdminFunc = async () => {
-    const docRef = await getDoc(doc(db, "AppInfo", "settings"));
-    if (isAdmin == docRef.data().admin_uid) {
-      history({ pathname: "/dashboard/bosses_list" });
-    }
-    return null;
-  };
-
   //   useEffect(() => {
   //     isAdminFunc();
   //   }, [isAdmin]);
@@ -79,10 +71,14 @@ const Login = () => {
         setLoader(false);
       }
     } catch (error) {
-      console.log("errorerror: ", error);
-      console.log("errorerror: ", error.response.data.response.message);
+      // console.log("errorerror: ", error.message);
+      // console.log("errorerror: ", error.response.data.response.message);
       setLoader(true);
-      setError(error.response.data.response.message);
+      if (error?.response?.data?.response?.message) {
+        setError(error?.response?.data?.response?.message);
+      } else {
+        setError("Internal Server Error");
+      }
     } finally {
       setLoader(false);
     }

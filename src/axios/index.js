@@ -14,7 +14,7 @@ export const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   function (config) {
-    const Info = window.sessionStorage.getItem("info");
+    const Info = localStorage.getItem("info");
     if (Info) {
       config.headers["Authorization"] = "Bearer " + JSON.parse(Info)?.token;
     }

@@ -32,8 +32,9 @@ import { spacing } from "@material-ui/system";
 import SearchBar from "../Components/SearchBar";
 import { ExportToExcel } from "../Components/ExportToExcel";
 import ImportExcel from "../Components/ImportExcel";
-import { GetAllData } from "../NetworkCalls/Admin/ServerReq";
+// import { GetAllData } from "../NetworkCalls/Admin/ServerReq";
 import DeleteModal from "../Components/modals/DeleteModal";
+import { GetAllData } from "../NetworkCalls/Products/ServerReq";
 const Divider = styled(MuiDivider)(spacing);
 const Paper = styled(MuiPaper)(spacing);
 const Chip = styled(MuiChip)`
@@ -279,13 +280,13 @@ function EnhancedTable({ data, setData }) {
                   orderBy={orderBy}
                   onSelectAllClick={handleSelectAllClick}
                   onRequestSort={handleRequestSort}
-                  rowCount={data.length}
+                  rowCount={data?.length}
                 />
                 <TableBody>
                   {stableSort(data, getComparator(order, orderBy))
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                     .map((row, index) => {
-                      const isItemSelected = isSelected(row.id);
+                      const isItemSelected = isSelected(row?._id);
                       return (
                         <TableRow
                           // onClick={()=>history("/dashboard/add_menu")}
@@ -294,7 +295,7 @@ function EnhancedTable({ data, setData }) {
                           role="checkbox"
                           aria-checked={isItemSelected}
                           tabIndex={-1}
-                          key={`${row.id}-${index}`}
+                          key={`${row?._id}-${index}`}
                           selected={isItemSelected}
                         >
                           {/* <TableCell align="left">
@@ -309,13 +310,13 @@ function EnhancedTable({ data, setData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "150px" }}
                             >
-                              {row.name}
+                              {row?.username}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row.email}
+                              {row?.email}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
@@ -323,7 +324,7 @@ function EnhancedTable({ data, setData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "280px" }}
                             >
-                              {row.linkedinURL}
+                              {row?.profileUrl}
                             </Typography>{" "}
                           </TableCell>
 
@@ -424,33 +425,66 @@ function EnhancedTable({ data, setData }) {
 
 const EmployeesList = () => {
   const history = useNavigate();
-  let [data, setData] = React.useState([
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-    },
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-    },
-    {
-      name: "Segun Adebayo",
-      email: "segunadebayo@email.com",
-      linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-    },
-  ]);
+  // let [data, setData] = React.useState([
+  //   {
+  //     username: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     profileUrl: "https://www.linkedin.com/in/elon-musk/",
+  //   },
+  //   {
+  //     username: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     profileUrl: "https://www.linkedin.com/in/elon-musk/",
+  //   },
+  //   {
+  //     username: "Segun Adebayo",
+  //     email: "segunadebayo@email.com",
+  //     profileUrl: "https://www.linkedin.com/in/elon-musk/",
+  //   },
+  // ]);
+  const [loader, setLoader] = useState(true);
+  const [data, setData] = useState();
+  const [error, setError] = useState();
+
+  useEffect(() => {
+    getData();
+  }, []);
+
+  const getData = async () => {
+    try {
+      setLoader(true);
+      const Info = localStorage.getItem("info");
+      const userId = JSON.parse(Info)?.userId;
+      console.log("userIddddddddddd: ", userId);
+      // const response = await GetAllData(`user/allUsers?userId=${userId}`);
+
+      const response = await GetAllData(`user/allUsers?userId=${userId}`);
+
+      console.log("response: ", response);
+      setData(response);
+      // setFixedData(response);
+    } catch (err) {
+      console.log(err);
+      setError("No User Record Found");
+    } finally {
+      setLoader(false);
+    }
+  };
 
   return (
     <React.Fragment>
       {/* <Helmet title="Orders" /> */}
-
-      <Grid container spacing={6}>
-        <Grid item xs={12}>
-          <EnhancedTable data={data} setData={setData} />
-        </Grid>
-      </Grid>
+      {error && <div>{error}</div>}
+      {!error &&
+        (loader ? (
+          <div>Loading Data...</div>
+        ) : (
+          <Grid container spacing={6}>
+            <Grid item xs={12}>
+              <EnhancedTable data={data} setData={setData} />
+            </Grid>
+          </Grid>
+        ))}
     </React.Fragment>
   );
 };
