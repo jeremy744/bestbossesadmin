@@ -35,6 +35,8 @@ import ImportExcel from "../Components/ImportExcel";
 // import { GetAllData } from "../NetworkCalls/Admin/ServerReq";
 import DeleteModal from "../Components/modals/DeleteModal";
 import { GetAllData } from "../NetworkCalls/Products/ServerReq";
+import { apiUrl, axiosInstance } from "../axios";
+import { toast } from "react-toastify";
 const Divider = styled(MuiDivider)(spacing);
 const Paper = styled(MuiPaper)(spacing);
 const Chip = styled(MuiChip)`
@@ -166,7 +168,7 @@ let EnhancedTableToolbar = (props) => {
   );
 };
 
-function EnhancedTable({ data, setData }) {
+function EnhancedTable({ data, setData, setReloadData }) {
   const [order, setOrder] = React.useState("asc");
   const [orderBy, setOrderBy] = React.useState("customer");
   const [selected, setSelected] = React.useState([]);
@@ -239,10 +241,38 @@ function EnhancedTable({ data, setData }) {
   };
   const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
   const [deleteBossId, setDeleteBossId] = React.useState("");
+  const [isDeleteLoading, setIsDeleteLoading] = React.useState(false);
 
   const handleDeleteModalOpen = (bossId) => {
     setDeleteBossId(bossId);
     setOpenDeleteModal(true);
+  };
+
+  const handleDeleteRecommendation = async () => {
+    const Info = localStorage.getItem("info");
+    const userId = JSON.parse(Info)?.userId;
+    console.log("userIddddddddddd: ", userId);
+
+    console.log("handleApproveRecommendation: ", deleteBossId);
+
+    setIsDeleteLoading(true);
+    try {
+      const response = await axiosInstance.delete(
+        `${apiUrl}user/deleteUser/${deleteBossId}?userId=${userId}`
+      );
+      console.log("response::: ", response);
+      if (response?.data?.status) {
+        toast.success(response?.data?.message);
+      }
+      setIsDeleteLoading(false);
+      setOpenDeleteModal(false);
+      setReloadData(true);
+    } catch (error) {
+      console.log("catch error: ", error);
+      toast.error("Internal Server Error");
+      setIsDeleteLoading(false);
+      setOpenDeleteModal(false);
+    }
   };
 
   return (
@@ -331,7 +361,7 @@ function EnhancedTable({ data, setData }) {
                           <TableCell align="left">
                             {" "}
                             <p
-                              onClick={() => handleDeleteModalOpen(index)}
+                              onClick={() => handleDeleteModalOpen(row?._id)}
                               style={{
                                 fontWeight: "600",
                                 fontSize: "16px",
@@ -339,7 +369,11 @@ function EnhancedTable({ data, setData }) {
                                 cursor: "pointer",
                               }}
                             >
-                              Delete
+                              {isDeleteLoading ? (
+                                <CircularProgress size={15} />
+                              ) : (
+                                "Delete"
+                              )}
                             </p>{" "}
                           </TableCell>
                         </TableRow>
@@ -404,7 +438,8 @@ function EnhancedTable({ data, setData }) {
               </p>
 
               <p
-                onClick={() => setOpenDeleteModal(false)}
+                // onClick={() => setOpenDeleteModal(false)}
+                onClick={handleDeleteRecommendation}
                 style={{
                   padding: "8px 22px",
                   borderRadius: "30px",
@@ -445,10 +480,12 @@ const EmployeesList = () => {
   const [loader, setLoader] = useState(true);
   const [data, setData] = useState();
   const [error, setError] = useState();
+  const [reloadData, setReloadData] = useState(false);
 
   useEffect(() => {
     getData();
-  }, []);
+    setReloadData(false);
+  }, [reloadData]);
 
   const getData = async () => {
     try {
@@ -481,7 +518,11 @@ const EmployeesList = () => {
         ) : (
           <Grid container spacing={6}>
             <Grid item xs={12}>
-              <EnhancedTable data={data} setData={setData} />
+              <EnhancedTable
+                data={data}
+                setData={setData}
+                setReloadData={setReloadData}
+              />
             </Grid>
           </Grid>
         ))}

@@ -53,6 +53,7 @@ export const EditData = async (endpoint, body) => {
     const { data } = await axiosInstance.put(endpoint, body);
     return data;
   } catch (error) {
+    console.log("error:::: ", error);
     return error.response.data.message;
   }
 };

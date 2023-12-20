@@ -33,8 +33,10 @@ import SearchBar from "../Components/SearchBar";
 import { ExportToExcel } from "../Components/ExportToExcel";
 import ImportExcel from "../Components/ImportExcel";
 import DeleteModal from "../Components/modals/DeleteModal";
-import { GetAllData } from "../NetworkCalls/Products/ServerReq";
+import { EditData, GetAllData } from "../NetworkCalls/Products/ServerReq";
 import ApproveModal from "../Components/modals/ApproveModal";
+import { toast } from "react-toastify";
+import { apiUrl, axiosInstance } from "../axios";
 const Divider = styled(MuiDivider)(spacing);
 const Paper = styled(MuiPaper)(spacing);
 const Chip = styled(MuiChip)`
@@ -80,8 +82,8 @@ function stableSort(array, comparator) {
 }
 
 const headCells = [
+  { id: "User Name", alignment: "left", label: "User Name" },
   { id: "Boss Name", alignment: "left", label: "Boss Name" },
-  { id: "User Name", alignment: "left", label: "Boss Name" },
   { id: "Recommendation", alignment: "left", label: "Recommendation" },
   { id: "Action", alignment: "left", label: "Action" },
 ];
@@ -166,7 +168,7 @@ let EnhancedTableToolbar = (props) => {
   );
 };
 
-function EnhancedTable({ data, setData }) {
+function EnhancedTable({ data, setData, setReloadData }) {
   const [order, setOrder] = React.useState("asc");
   const [orderBy, setOrderBy] = React.useState("customer");
   const [selected, setSelected] = React.useState([]);
@@ -239,17 +241,79 @@ function EnhancedTable({ data, setData }) {
   };
   const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
   const [openApproveModal, setOpenApproveModal] = React.useState(false);
-  const [deleteBossId, setDeleteBossId] = React.useState("");
+  const [deleteRecommendationId, setDeleteRecommendationId] =
+    React.useState("");
+  const [approveRecommendationId, setApproveRecommendationId] =
+    React.useState("");
   const [isExpanded, setIsExpanded] = React.useState(false);
+  const [isApproveLoading, setIsApproveLoading] = React.useState(false);
+  const [isDeleteLoading, setIsDeleteLoading] = React.useState(false);
 
-  const handleDeleteModalOpen = (bossId) => {
-    setDeleteBossId(bossId);
+  const handleDeleteModalOpen = (recommendationId) => {
+    setDeleteRecommendationId(recommendationId);
     setOpenDeleteModal(true);
   };
 
-  const handleApproveModalOpen = (bossId) => {
-    setDeleteBossId(bossId);
+  const handleApproveModalOpen = (recommendationId) => {
+    setApproveRecommendationId(recommendationId);
     setOpenApproveModal(true);
+  };
+
+  const handleApproveRecommendation = async () => {
+    const Info = localStorage.getItem("info");
+    const userId = JSON.parse(Info)?.userId;
+    console.log("userIddddddddddd: ", userId);
+
+    console.log("handleApproveRecommendation: ", approveRecommendationId);
+    const requestBody = {
+      id: approveRecommendationId,
+    };
+    setIsApproveLoading(true);
+    try {
+      const response = await axiosInstance.put(
+        `${apiUrl}recommendation/approveRecommendation?userId=${userId}`,
+        requestBody
+      );
+      console.log("response::: ", response?.data?.message);
+      if (response?.data?.status) {
+        toast.success(response?.data?.message);
+      }
+      setIsApproveLoading(false);
+      setOpenApproveModal(false);
+      setReloadData(true);
+    } catch (error) {
+      console.log("catch error: ", error);
+      toast.error("Internal Server Error");
+      setIsApproveLoading(false);
+      setOpenApproveModal(false);
+    }
+  };
+
+  const handleDeleteRecommendation = async () => {
+    const Info = localStorage.getItem("info");
+    const userId = JSON.parse(Info)?.userId;
+    console.log("userIddddddddddd: ", userId);
+
+    console.log("handleApproveRecommendation: ", deleteRecommendationId);
+
+    setIsDeleteLoading(true);
+    try {
+      const response = await axiosInstance.delete(
+        `${apiUrl}recommendation/deleteRecommendation/${deleteRecommendationId}?userId=${userId}`
+      );
+      console.log("response::: ", response?.data?.message);
+      if (response?.data?.status) {
+        toast.success(response?.data?.message);
+      }
+      setIsDeleteLoading(false);
+      setOpenDeleteModal(false);
+      setReloadData(true);
+    } catch (error) {
+      console.log("catch error: ", error);
+      toast.error("Internal Server Error");
+      setIsDeleteLoading(false);
+      setOpenDeleteModal(false);
+    }
   };
 
   return (
@@ -359,7 +423,7 @@ function EnhancedTable({ data, setData }) {
                               }}
                             >
                               <p
-                                onClick={() => handleApproveModalOpen(index)}
+                                onClick={() => handleApproveModalOpen(row?._id)}
                                 style={{
                                   fontWeight: "600",
                                   fontSize: "16px",
@@ -368,9 +432,10 @@ function EnhancedTable({ data, setData }) {
                                 }}
                               >
                                 Approve
+                                {/* <CircularProgress /> */}
                               </p>{" "}
                               <p
-                                onClick={() => handleDeleteModalOpen(index)}
+                                onClick={() => handleDeleteModalOpen(row?._id)}
                                 style={{
                                   fontWeight: "600",
                                   fontSize: "16px",
@@ -402,7 +467,7 @@ function EnhancedTable({ data, setData }) {
           <DeleteModal
             open={openDeleteModal}
             handleClose={() => setOpenDeleteModal(false)}
-            bossId={deleteBossId}
+            bossId={deleteRecommendationId}
           >
             <h1
               style={{
@@ -444,7 +509,8 @@ function EnhancedTable({ data, setData }) {
               </p>
 
               <p
-                onClick={() => setOpenDeleteModal(false)}
+                // onClick={() => setOpenDeleteModal(false)}
+                onClick={handleDeleteRecommendation}
                 style={{
                   padding: "8px 22px",
                   borderRadius: "30px",
@@ -453,7 +519,7 @@ function EnhancedTable({ data, setData }) {
                   cursor: "pointer",
                 }}
               >
-                Delete
+                {isDeleteLoading ? <CircularProgress size={15} /> : "Delete"}
               </p>
             </div>
           </DeleteModal>
@@ -461,7 +527,7 @@ function EnhancedTable({ data, setData }) {
           <ApproveModal
             open={openApproveModal}
             handleClose={() => setOpenApproveModal(false)}
-            bossId={deleteBossId}
+            bossId={approveRecommendationId}
           >
             <h1
               style={{
@@ -503,16 +569,19 @@ function EnhancedTable({ data, setData }) {
               </p>
 
               <p
-                onClick={() => setOpenApproveModal(false)}
+                onClick={handleApproveRecommendation}
                 style={{
-                  padding: "8px 22px",
+                  width: "100px",
+                  textAlign: "center",
+                  padding: "8px 0px",
                   borderRadius: "30px",
                   backgroundColor: "#12188A",
                   color: "#fff",
                   cursor: "pointer",
                 }}
               >
-                Approve
+                {/* setIsApproveLoading(true); */}
+                {isApproveLoading ? <CircularProgress size={15} /> : "Approve"}
               </p>
             </div>
           </ApproveModal>
@@ -524,46 +593,16 @@ function EnhancedTable({ data, setData }) {
 
 const PendingRequests = () => {
   const history = useNavigate();
-  // let [data, setData] = React.useState([
-  //   {
-  //     name: "Segun Adebayo",
-  //     email: "segunadebayo@email.com",
-  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-  //     company: "Google",
-  //     industry: "Technology",
-  //     function: "Information Technology",
-  //     recommendation:
-  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-  //   },
-  //   {
-  //     name: "Segun Adebayo",
-  //     email: "segunadebayo@email.com",
-  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-  //     company: "Google",
-  //     industry: "Technology",
-  //     function: "Information Technology",
-  //     recommendation:
-  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-  //   },
-  //   {
-  //     name: "Segun Adebayo",
-  //     email: "segunadebayo@email.com",
-  //     linkedinURL: "https://www.linkedin.com/in/elon-musk/",
-  //     company: "Google",
-  //     industry: "Technology",
-  //     function: "Information Technology",
-  //     recommendation:
-  //       "Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem Ipsum ",
-  //   },
-  // ]);
 
   const [loader, setLoader] = useState(true);
   const [data, setData] = useState();
   const [error, setError] = useState();
+  const [reloadData, setReloadData] = useState(false);
 
   useEffect(() => {
     getData();
-  }, []);
+    setReloadData(false);
+  }, [reloadData]);
 
   const getData = async () => {
     try {
@@ -597,7 +636,11 @@ const PendingRequests = () => {
         ) : (
           <Grid container spacing={6}>
             <Grid item xs={12}>
-              <EnhancedTable data={data} setData={setData} />
+              <EnhancedTable
+                data={data}
+                setData={setData}
+                setReloadData={setReloadData}
+              />
             </Grid>
           </Grid>
         ))}
