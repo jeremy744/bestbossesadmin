@@ -245,7 +245,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
     React.useState("");
   const [approveRecommendationId, setApproveRecommendationId] =
     React.useState("");
-  const [isExpanded, setIsExpanded] = React.useState(false);
+  const [isExpanded, setIsExpanded] = React.useState({});
   const [isApproveLoading, setIsApproveLoading] = React.useState(false);
   const [isDeleteLoading, setIsDeleteLoading] = React.useState(false);
 
@@ -314,6 +314,13 @@ function EnhancedTable({ data, setData, setReloadData }) {
       setIsDeleteLoading(false);
       setOpenDeleteModal(false);
     }
+  };
+
+  const toggleExpanded = (id) => {
+    setIsExpanded((prevExpanded) => ({
+      ...prevExpanded,
+      [id]: !prevExpanded[id],
+    }));
   };
 
   return (
@@ -395,11 +402,11 @@ function EnhancedTable({ data, setData, setReloadData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "300px" }}
                             >
-                              {isExpanded
+                              {isExpanded[row?._id]
                                 ? row?.recommendation
                                 : `${row?.recommendation.slice(0, 40)}`}
                               <span
-                                onClick={() => setIsExpanded(!isExpanded)}
+                                onClick={() => toggleExpanded(row?._id)}
                                 style={{
                                   color: "#12188A",
                                   fontWeight: "bold",
@@ -408,9 +415,11 @@ function EnhancedTable({ data, setData, setReloadData }) {
                                   marginLeft: "5px",
                                 }}
                               >
-                                {isExpanded ? "Show less" : "View more"}
+                                {isExpanded[row?._id]
+                                  ? "Show less"
+                                  : "View more"}
                               </span>
-                            </Typography>{" "}
+                            </Typography>
                           </TableCell>
 
                           <TableCell align="left">
