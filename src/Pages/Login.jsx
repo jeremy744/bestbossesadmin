@@ -20,15 +20,21 @@ const Login = () => {
     password: "",
   });
 
-  const isAdmin = localStorage.getItem("uid");
+  const [passwordTyping, setPasswordTyping] = useState(false);
 
-  //   useEffect(() => {
-  //     isAdminFunc();
-  //   }, [isAdmin]);
+  const isAdmin = localStorage.getItem("uid");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     //  console.log("e.target",e.target.value)
+
+    if (name == "password") {
+      setPasswordTyping(true);
+    }
+    if (value == "") {
+      setPasswordTyping(false);
+    }
+
     setData((preValue) => {
       return {
         ...preValue,
@@ -36,21 +42,6 @@ const Login = () => {
       };
     });
   };
-
-  // const handleSubmit=(event)=>{
-
-  // }
-
-  // const handleSubmit = async (event) => {
-  //   event.preventDefault();
-
-  //   try {
-  //     localStorage.setItem("uid", "wdkmLKDNMAKLDNAODNASODNAOS");
-  //     history({ pathname: "/dashboard/bosses_list" });
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -83,30 +74,6 @@ const Login = () => {
       setLoader(false);
     }
   };
-
-  // const handleSubmit = async (event) => {
-  //   event.preventDefault();
-  //   setLoader(true);
-  //   setError("");
-  //   try {
-  //     const response = await GetSingleData("AppInfo", "settings");
-  //     if (
-  //       response.admin_email === data.admin_email &&
-  //       response.admin_password === data.admin_password
-  //     ) {
-  //       localStorage.setItem("uid", response.admin_uid);
-  //       history({ pathname: "/dashboard/resturants" });
-  //       setLoader(false);
-  //     } else {
-  //       toast.error("Invalid credentials");
-  //     }
-  //   } catch (error) {
-  //     setLoader(true);
-  //     setError(error);
-  //   } finally {
-  //     setLoader(false);
-  //   }
-  // };
 
   return (
     <>
@@ -195,10 +162,10 @@ const Login = () => {
               <input
                 style={{
                   width: "100%",
-
                   padding: "12px 0",
                   borderBottom: "1px solid #757B85",
                   outline: "none",
+                  fontFamily: passwordTyping ? "auto" : "Urbanist",
                 }}
                 type="password"
                 required

@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const environment = "dev";
+// const environment = "dev";
+const environment = "prod";
 
 export const apiUrl =
   environment === "dev"
