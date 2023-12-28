@@ -63,8 +63,6 @@ const Login = () => {
         setLoader(false);
       }
     } catch (error) {
-      // console.log("errorerror: ", error.message);
-      // console.log("errorerror: ", error.response.data.response.message);
       setLoader(true);
       if (error?.response?.data?.response?.message) {
         setError(error?.response?.data?.response?.message);
