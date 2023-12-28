@@ -361,19 +361,19 @@ function EnhancedTable({ data, setData, setReloadData }) {
                           <TableCell align="left">
                             {" "}
                             <p
-                              onClick={() => handleDeleteModalOpen(row?._id)}
+                              onClick={() => {
+                                if (row?.role === "admin") return;
+                                handleDeleteModalOpen(row?._id);
+                              }}
                               style={{
                                 fontWeight: "600",
                                 fontSize: "16px",
-                                color: "red",
+                                // color: "red",
+                                color: row?.role === "admin" ? "grey" : "red",
                                 cursor: "pointer",
                               }}
                             >
-                              {isDeleteLoading ? (
-                                <CircularProgress size={15} />
-                              ) : (
-                                "Delete"
-                              )}
+                              Delete
                             </p>{" "}
                           </TableCell>
                         </TableRow>
