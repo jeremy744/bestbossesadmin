@@ -21,6 +21,7 @@ const Login = () => {
   });
 
   const [passwordTyping, setPasswordTyping] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
 
   const isAdmin = localStorage.getItem("uid");
 
@@ -74,6 +75,22 @@ const Login = () => {
       setLoader(false);
     }
   };
+
+  const checkUserToken = () => {
+    const Info = localStorage.getItem("info");
+    const userToken = JSON.parse(Info)?.token;
+
+    if (userToken || userToken !== "undefined") {
+      setIsLoggedIn(true);
+      return history("/dashboard/bosses_list");
+    }
+
+    setIsLoggedIn(false);
+  };
+
+  useEffect(() => {
+    checkUserToken();
+  }, [isLoggedIn]);
 
   return (
     <>
