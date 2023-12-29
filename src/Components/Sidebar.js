@@ -98,6 +98,9 @@ export default function Sidebar({ Loading, Permissions }) {
   const history = useNavigate();
   const location = useLocation();
 
+  let data = JSON.parse(localStorage.getItem("info"));
+  const userName = data?.userName;
+
   const [open, setOpen] = React.useState(false);
   const handleDrawerOpen = () => {
     setOpen(true);
@@ -106,7 +109,6 @@ export default function Sidebar({ Loading, Permissions }) {
   const handleDrawerClose = () => {
     setOpen(false);
   };
-  const isAdmin = localStorage.getItem("uid");
 
   // const isAdminFunc = async () => {
   //   const docRef = await getDoc(doc(db, "AppInfo", "settings"));
@@ -179,7 +181,7 @@ export default function Sidebar({ Loading, Permissions }) {
                 fontWeight: "200",
               }}
             >
-              Hello, Alex
+              Hello, {userName}
             </h1>
             <div
               onClick={() => logout(history)}

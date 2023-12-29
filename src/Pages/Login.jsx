@@ -56,6 +56,7 @@ const Login = () => {
         let user = {
           userId: response.data.data.userId,
           token: response?.data.data.token,
+          userName: response?.data.data.userName,
         };
 
         localStorage.setItem("info", JSON.stringify(user));
@@ -74,21 +75,21 @@ const Login = () => {
     }
   };
 
-  const checkUserToken = () => {
-    const Info = localStorage.getItem("info");
-    const userToken = JSON.parse(Info)?.token;
+  // const checkUserToken = () => {
+  //   const Info = localStorage.getItem("info");
+  //   const userToken = JSON.parse(Info)?.token;
 
-    if (userToken || userToken !== "undefined") {
-      setIsLoggedIn(true);
-      return history("/dashboard/bosses_list");
-    }
+  //   if (userToken || userToken !== "undefined") {
+  //     setIsLoggedIn(true);
+  //     return history("/dashboard/bosses_list");
+  //   }
 
-    setIsLoggedIn(false);
-  };
+  //   setIsLoggedIn(false);
+  // };
 
-  useEffect(() => {
-    checkUserToken();
-  }, [isLoggedIn]);
+  // useEffect(() => {
+  //   checkUserToken();
+  // }, [isLoggedIn]);
 
   return (
     <>
