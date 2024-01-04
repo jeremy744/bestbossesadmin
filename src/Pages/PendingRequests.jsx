@@ -405,8 +405,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row?.bossId?.bossName} <br />
-                              {row?.bossId?._id}
+                              {row?.bossId?.bossName}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
