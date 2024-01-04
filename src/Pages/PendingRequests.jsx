@@ -289,6 +289,17 @@ function EnhancedTable({ data, setData, setReloadData }) {
     }
   };
 
+  // const handleApproveRecommendation = async () => {
+  //   const Info = localStorage.getItem("info");
+  //   const userId = JSON.parse(Info)?.userId;
+  //   console.log("userIddddddddddd: ", userId);
+
+  //   console.log("handleApproveRecommendation: ", approveRecommendationId);
+  //   const requestBody = {
+  //     id: approveRecommendationId,
+  //   };
+  // };
+
   const handleDeleteRecommendation = async () => {
     const Info = localStorage.getItem("info");
     const userId = JSON.parse(Info)?.userId;
@@ -394,7 +405,8 @@ function EnhancedTable({ data, setData, setReloadData }) {
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row?.bossId?.bossName}
+                              {row?.bossId?.bossName} <br />
+                              {row?.bossId?._id}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
