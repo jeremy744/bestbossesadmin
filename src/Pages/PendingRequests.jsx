@@ -411,7 +411,11 @@ function EnhancedTable({ data, setData, setReloadData }) {
                           <TableCell align="left">
                             {" "}
                             <Typography
-                              style={{ fontSize: "15px", width: "300px" }}
+                              style={{
+                                fontSize: "15px",
+                                width: "300px",
+                                wordWrap: "break-word",
+                              }}
                             >
                               {isExpanded[row?._id]
                                 ? row?.recommendation
