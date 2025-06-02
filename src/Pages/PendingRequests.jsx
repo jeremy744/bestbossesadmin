@@ -20,15 +20,15 @@ import {
   Tooltip,
   Typography,
   CircularProgress,
-} from "@material-ui/core";
+} from "@mui/material";
 
-import { green, orange, red } from "@material-ui/core/colors";
+import { green, orange, red } from "@mui/material/colors";
 import {
   RemoveRedEye as RemoveRedEyeIcon,
   Delete as DeleteIcon,
   Edit as EditIcon,
-} from "@material-ui/icons";
-import { spacing } from "@material-ui/system";
+} from "@mui/icons-material";
+import { spacing } from "@mui/system";
 import SearchBar from "../Components/SearchBar";
 import { ExportToExcel } from "../Components/ExportToExcel";
 import ImportExcel from "../Components/ImportExcel";
@@ -399,13 +399,13 @@ function EnhancedTable({ data, setData, setReloadData }) {
                             <Typography
                               style={{ fontSize: "15px", width: "150px" }}
                             >
-                              {row?.userId?.username}
+                              {row?.userName}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
                             {" "}
                             <Typography style={{ fontSize: "15px" }}>
-                              {row?.bossId?.bossName}
+                              {row?.bossName}
                             </Typography>{" "}
                           </TableCell>
                           <TableCell align="left">
@@ -417,23 +417,30 @@ function EnhancedTable({ data, setData, setReloadData }) {
                                 wordWrap: "break-word",
                               }}
                             >
-                              {isExpanded[row?._id]
-                                ? row?.recommendation
-                                : `${row?.recommendation.slice(0, 40)}`}
-                              <span
-                                onClick={() => toggleExpanded(row?._id)}
-                                style={{
-                                  color: "#12188A",
-                                  fontWeight: "bold",
-                                  cursor: "pointer",
-                                  fontSize: "13px",
-                                  marginLeft: "5px",
-                                }}
-                              >
-                                {isExpanded[row?._id]
-                                  ? "Show less"
-                                  : "View more"}
-                              </span>
+                              {row?.recommendation ? (
+                                <>
+                                  {(() => {
+                                    const recommendationText = `${row.recommendation.q1 || ""} ${row.recommendation.q2 || ""} ${row.recommendation.q3 || ""} ${row.recommendation.q4 || ""}`;
+                                    return isExpanded[row._id]
+                                      ? recommendationText
+                                      : `${recommendationText.slice(0, 40)}...`;
+                                  })()}
+                                  <span
+                                    onClick={() => toggleExpanded(row._id)}
+                                    style={{
+                                      color: "#12188A",
+                                      fontWeight: "bold",
+                                      cursor: "pointer",
+                                      fontSize: "13px",
+                                      marginLeft: "5px",
+                                    }}
+                                  >
+                                    {isExpanded[row._id] ? "Show less" : "View more"}
+                                  </span>
+                                </>
+                              ) : (
+                                "No recommendation"
+                              )}
                             </Typography>
                           </TableCell>
 

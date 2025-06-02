@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Typography } from "@material-ui/core";
+import { Typography } from "@mui/material";
 import import_icon from "../Assets/Icon - Import.svg";
 import Papa from "papaparse";
 
