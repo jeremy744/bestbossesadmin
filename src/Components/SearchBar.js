@@ -1,6 +1,6 @@
 import React from "react";
-import { TextField, IconButton } from "@material-ui/core";
-import { Search, CancelOutlined } from "@material-ui/icons";
+import { TextField, IconButton } from "@mui/material";
+import { Search, CancelOutlined } from "@mui/icons-material";
 
 const SearchBar = (props) => {
   // console.log(props);

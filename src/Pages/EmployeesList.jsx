@@ -20,15 +20,15 @@ import {
   Tooltip,
   Typography,
   CircularProgress,
-} from "@material-ui/core";
+} from "@mui/material";
 
-import { green, orange, red } from "@material-ui/core/colors";
+import { green, orange, red } from "@mui/material/colors";
 import {
   RemoveRedEye as RemoveRedEyeIcon,
   Delete as DeleteIcon,
   Edit as EditIcon,
-} from "@material-ui/icons";
-import { spacing } from "@material-ui/system";
+} from "@mui/icons-material";
+import { spacing } from "@mui/system";
 import SearchBar from "../Components/SearchBar";
 import { ExportToExcel } from "../Components/ExportToExcel";
 import ImportExcel from "../Components/ImportExcel";

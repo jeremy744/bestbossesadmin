@@ -2,7 +2,7 @@ import * as React from 'react';
 import Box from '@mui/material/Box';
 import Modal from '@mui/material/Modal';
 import Vector from "../../Assets/success.svg";
-import { styled, Typography } from '@material-ui/core';
+import { styled, Typography } from '@mui/material';
 import Button from '@mui/material/Button';
 const Successmodal = ({ handleClose, open, data }) => {
     const style = {

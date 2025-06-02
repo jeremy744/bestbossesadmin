@@ -2,7 +2,7 @@
 
 
 import React, { useState, useEffect } from "react";
-import { FormControlLabel, Switch } from "@material-ui/core";
+import { FormControlLabel, Switch } from "@mui/material";
 
 function SwitchCheck({ initialValue, onSwitchChange  }) {
   const [checked, setChecked] = useState(initialValue);

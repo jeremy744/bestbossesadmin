@@ -20,9 +20,9 @@ import {
   Tooltip,
   Typography,
   CircularProgress,
-} from "@material-ui/core";
+} from "@mui/material";
 
-import { spacing } from "@material-ui/system";
+import { spacing } from "@mui/system";
 import SearchBar from "../Components/SearchBar";
 import DeleteModal from "../Components/modals/DeleteModal";
 import { GetAllData } from "../NetworkCalls/Products/ServerReq";

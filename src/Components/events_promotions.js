@@ -20,10 +20,10 @@ import {
     Tooltip,
     Typography,
     CircularProgress,
-} from "@material-ui/core";
+} from "@mui/material";
 
-import { green, orange, red } from "@material-ui/core/colors";
-import { spacing } from "@material-ui/system";
+import { green, orange, red } from "@mui/material/colors";
+import { spacing } from "@mui/system";
 import {
     getProducts,
 } from "../NetworkCalls/Products/ServerReq";

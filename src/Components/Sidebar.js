@@ -1,302 +1,193 @@
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
-import { makeStyles, useTheme } from "@material-ui/core/styles";
-import Drawer from "@material-ui/core/Drawer";
-import AppBar from "@material-ui/core/AppBar";
-import Toolbar from "@material-ui/core/Toolbar";
-import List from "@material-ui/core/List";
-import CssBaseline from "@material-ui/core/CssBaseline";
-import Divider from "@material-ui/core/Divider";
-import IconButton from "@material-ui/core/IconButton";
-import MenuIcon from "@material-ui/icons/Menu";
-import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
-import ChevronRightIcon from "@material-ui/icons/ChevronRight";
-import ListItem from "@material-ui/core/ListItem";
-import ListItemIcon from "@material-ui/core/ListItemIcon";
-import Tooltip from "@material-ui/core/Tooltip";
-import { KeyboardBackspace } from "@material-ui/icons";
+import { styled, useTheme } from '@mui/material/styles';
+import Drawer from "@mui/material/Drawer";
+import AppBar from "@mui/material/AppBar";
+import Toolbar from "@mui/material/Toolbar";
+import List from "@mui/material/List";
+import CssBaseline from "@mui/material/CssBaseline";
+import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
+import MenuIcon from "@mui/icons-material/Menu";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import ListItem from "@mui/material/ListItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Tooltip from "@mui/material/Tooltip";
+import { KeyboardBackspace } from "@mui/icons-material";
 import { logout } from "../utils/auth";
 import { routes } from "../Routes/RoutesName";
+import AppRoutes from "../Routes/index";
 
 const drawerWidth = 240;
 
-const useStyles = makeStyles((theme) => ({
-  root: {
-    display: "flex",
-  },
-  appBar: {
-    zIndex: theme.zIndex.drawer + 1,
-    transition: theme.transitions.create(["width", "margin"], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.leavingScreen,
-    }),
-  },
-  appBarShift: {
+const StyledAppBar = styled(AppBar, {
+  shouldForwardProp: (prop) => prop !== 'open',
+})(({ theme, open }) => ({
+  zIndex: theme.zIndex.drawer + 1,
+  transition: theme.transitions.create(['width', 'margin'], {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  ...(open && {
     marginLeft: drawerWidth,
     width: `calc(100% - ${drawerWidth}px)`,
-    transition: theme.transitions.create(["width", "margin"], {
+    transition: theme.transitions.create(['width', 'margin'], {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
     }),
-  },
-  menuButton: {
-    marginRight: 36,
-  },
-  hide: {
-    display: "none",
-  },
-  drawer: {
+  }),
+}));
+
+const StyledDrawer = styled(Drawer)(({ theme, open }) => ({
+  width: drawerWidth,
+  flexShrink: 0,
+  whiteSpace: 'nowrap',
+  boxSizing: 'border-box',
+  ...(open && {
     width: drawerWidth,
-    flexShrink: 0,
-    whiteSpace: "nowrap",
-  },
-  drawerOpen: {
-    width: drawerWidth,
-    transition: theme.transitions.create("width", {
+    transition: theme.transitions.create('width', {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
     }),
-  },
-  drawerClose: {
-    transition: theme.transitions.create("width", {
+  }),
+  ...(!open && {
+    transition: theme.transitions.create('width', {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
     }),
-    overflowX: "hidden",
-    width: theme.spacing(7) + 1,
-    [theme.breakpoints.up("sm")]: {
-      width: theme.spacing(9) + 1,
+    overflowX: 'hidden',
+    width: `calc(${theme.spacing(7)} + 1px)`,
+    [theme.breakpoints.up('sm')]: {
+      width: `calc(${theme.spacing(9)} + 1px)`,
     },
-  },
-  toolbar: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    padding: theme.spacing(0, 1),
-    // necessary for content to be below app bar
-    ...theme.mixins.toolbar,
-  },
-  content: {
-    flexGrow: 1,
-    padding: theme.spacing(3),
-  },
-  listItemText: {
-    fontFamily: "Poppins",
-  },
-
-  selectedLink: {
-    display: "block",
-    background: "#c4c7ff",
-    color: "#12188A",
-  },
+  }),
 }));
 
-export default function Sidebar({ Loading, Permissions }) {
-  const classes = useStyles();
+const DrawerHeader = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  padding: theme.spacing(0, 1),
+  ...theme.mixins.toolbar,
+}));
+
+const Main = styled('main', { shouldForwardProp: (prop) => prop !== 'open' })`
+  flex-grow: 1;
+  padding: 24px;
+  margin-left: ${({ open }) => (open ? drawerWidth : 57)}px;
+  transition: margin 195ms cubic-bezier(0.4, 0, 0.6, 1) 0ms;
+`;
+
+const SelectedLink = styled(Link)(({ theme, selected }) => ({
+  display: 'block',
+  textDecoration: 'none',
+  color: 'inherit',
+  '&:hover': {
+    backgroundColor: 'rgba(0, 0, 0, 0.04)',
+  },
+  ...(selected && {
+    backgroundColor: '#c4c7ff',
+    color: '#12188A',
+  }),
+}));
+
+export default function Sidebar({ Loading, children }) {
   const theme = useTheme();
-  const history = useNavigate();
+  const navigate = useNavigate();
   const location = useLocation();
+  const [open, setOpen] = useState(false);
 
   let data = JSON.parse(localStorage.getItem("info"));
   const userName = data?.userName;
-
-  const [open, setOpen] = React.useState(false);
-  const handleDrawerOpen = () => {
-    setOpen(true);
-  };
-
-  const handleDrawerClose = () => {
-    setOpen(false);
-  };
-
-  // const isAdminFunc = async () => {
-  //   const docRef = await getDoc(doc(db, "AppInfo", "settings"));
-  //   if (isAdmin != docRef.data().admin_uid) {
-  //     history({ pathname: "/" });
-  //   }
-  //   return null;
-  // };
-  // useEffect(() => {
-  //   isAdminFunc();
-  // }, [isAdmin]);
-
-  let newRoutes;
-  if (routes) {
-    // console.log(Permissions, routes)
-    // newRoutes = routes.filter(item => Permissions.includes(item.title) && item)
-    // // console.log(a)
-  }
+  
+  const handleDrawerOpen = () => setOpen(true);
+  const handleDrawerClose = () => setOpen(false);
 
   return (
-    // <div className={`${classes.root} scrollbar`}>
     <div className="scrollbar">
       <CssBaseline />
-      <AppBar
-        elevation={0}
-        position="fixed"
-        className={clsx(classes.appBar, {
-          [classes.appBarShift]: open,
-        })}
-      >
-        <Toolbar
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
+      <StyledAppBar position="fixed" open={open}>
+        <Toolbar style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
             <IconButton
-              // color='#fff'
+              color="inherit"
               aria-label="open drawer"
               onClick={handleDrawerOpen}
               edge="start"
-              className={clsx(classes.menuButton, {
-                [classes.hide]: open,
-              })}
+              sx={{
+                marginRight: 5,
+                ...(open && { display: 'none' }),
+              }}
             >
-              <MenuIcon style={{ color: " #000" }} />
+              <MenuIcon />
             </IconButton>
-            <img src="/assets/bosses__logo.svg" style={{ width: "70px" }} />
+            <img src="/assets/bosses__logo.svg" alt="Logo" style={{ width: '70px' }} />
           </div>
-          <div
-            style={{
-              width: "fit-content",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: "20px",
-            }}
-          >
-            <h1
-              style={{
-                fontSize: "16px",
-                fontWeight: "200",
-              }}
-            >
-              Hello, {userName}
-            </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <h1 style={{ fontSize: '16px', fontWeight: 200, margin: 0 }}>Hello, {userName}</h1>
             <div
-              onClick={() => logout(history)}
+              onClick={() => logout(navigate)}
               style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: "10px",
-                borderRadius: "20px",
-                padding: "10px 15px",
-                border: "1px solid #232660",
-                cursor: "pointer",
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                borderRadius: '20px',
+                padding: '10px 15px',
+                border: '1px solid #232660',
+                cursor: 'pointer',
               }}
             >
-              <img src="/assets/logout__icon.svg" alt="logo" />
-              <p
-                style={{
-                  color: "#232660",
-                }}
-              >
-                Logout
-              </p>
+              <img src="/assets/logout__icon.svg" alt="Logout" />
+              <p style={{ color: '#232660', margin: 0 }}>Logout</p>
             </div>
           </div>
         </Toolbar>
-      </AppBar>
+      </StyledAppBar>
+      
       {!Loading && (
-        <Drawer
-          variant="permanent"
-          className={clsx(classes.drawer, {
-            [classes.drawerOpen]: open,
-            [classes.drawerClose]: !open,
-          })}
-          classes={{
-            paper: clsx({
-              [classes.drawerOpen]: open,
-              [classes.drawerClose]: !open,
-            }),
-          }}
-        >
-          <div className={classes.toolbar}>
-            <IconButton
-              onClick={handleDrawerClose}
-              sx={{
-                "& .MuiIconButton-edgeStart": {
-                  marginLeft: "-30px",
-                },
-                "& .MuiSvgIcon-root": {
-                  width: "100px",
-                },
-              }}
-            >
-              {theme.direction === "rtl" ? (
-                <ChevronRightIcon />
-              ) : (
-                <ChevronLeftIcon />
-              )}
-            </IconButton>
-          </div>
-          <Divider />
-
-          <List style={{ minHeight: "100vh" }}>
-            {routes.map((route, ind) => {
-              return (
-                <Link
-                  // Permissions.includes("Admins") && (
-                  onClick={handleDrawerClose}
-                  className={`links ${
-                    location.pathname ===
-                    `/dashboard/${route.name.toLowerCase()}`
-                      ? classes.selectedLink
-                      : ""
-                  }`}
+        <>
+          <StyledDrawer variant="permanent" open={open}>
+            <DrawerHeader>
+              <IconButton onClick={handleDrawerClose}>
+                {theme.direction === 'rtl' ? <ChevronRightIcon /> : <ChevronLeftIcon />}
+              </IconButton>
+            </DrawerHeader>
+            <Divider />
+            <List style={{ minHeight: '100vh' }}>
+              {routes.map((route, index) => (
+                <SelectedLink
+                  key={index}
                   to={"/dashboard/" + route.name.toLowerCase()}
+                  selected={location.pathname === "/dashboard/" + route.name.toLowerCase()}
+                  onClick={handleDrawerClose}
                 >
-                  <Tooltip
-                    title={route.title}
-                    disableHoverListener={open}
-                    placement="bottom-end"
-                  >
-                    <ListItem className="sidebar__list" button>
+                  <Tooltip title={route.title} disableHoverListener={open} placement="right">
+                    <ListItem button>
                       {route?.src ? (
-                        <>
-                          <img src={route?.src} style={{ width: "27px" }} />
-                        </>
+                        <img src={route.src} alt={route.title} style={{ width: '27px' }} />
                       ) : (
-                        <span
-                          style={{
-                            fontSize: "25px",
-                            marginRight: "15px",
-                          }}
-                        >
+                        <span style={{ fontSize: '25px', marginRight: '15px' }}>
                           {route.icon}
                         </span>
                       )}
                       {open && (
-                        <span
-                          className="list-item"
-                          style={{
-                            // marginLeft: route?.src ? "25px" : "0px",
-                            fontWeight: "500",
-                            marginBottom: "3px",
-                          }}
-                        >
+                        <span style={{ fontWeight: 500, marginBottom: '3px' }}>
                           {route.title}
                         </span>
                       )}
                     </ListItem>
                   </Tooltip>
-                </Link>
-              );
-              // )
-            })}
-          </List>
-        </Drawer>
+                </SelectedLink>
+              ))}
+            </List>
+          </StyledDrawer>
+          <Main open={open}>
+            <DrawerHeader />
+            {children}
+          </Main>
+        </>
       )}
     </div>
   );

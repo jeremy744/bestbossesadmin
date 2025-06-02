@@ -1,4 +1,4 @@
-import { makeStyles } from "@material-ui/core";
+import { makeStyles } from "@mui/material";
 import { MenuItem, Select, Typography } from "@mui/material";
 import { useState } from "react";
 
