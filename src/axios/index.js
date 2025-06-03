@@ -6,7 +6,7 @@ const environment = "prod";
 export const apiUrl =
   environment === "dev"
     ? "http://localhost:5000/"
-    : "https://bossess-backend-e593ba220e57.herokuapp.com";
+    : "https://bossess-backend-e593ba220e57.herokuapp.com/";
 
 export const axiosInstance = axios.create({
   //   baseURL: "https://riwa-backend-7a251027bbd5.herokuapp.com/",
