@@ -3,7 +3,6 @@
 //   getAuth,
 //   reauthenticateWithCredential,
 //   signInWithEmailAndPassword,
-//   updateEmail,
 //   updatePassword,
 // } from "firebase/auth";
 
