@@ -9,7 +9,6 @@ export const apiUrl =
     : "https://bossess-backend-e593ba220e57.herokuapp.com/";
 
 export const axiosInstance = axios.create({
-  //   baseURL: "https://riwa-backend-7a251027bbd5.herokuapp.com/",
   baseURL: apiUrl,
 });
 
