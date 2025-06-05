@@ -1,11 +1,14 @@
-import React from 'react';
-import { Dialog, IconButton } from '@mui/material';
+import React, { useState } from 'react';
+import { Dialog, IconButton, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import styled from 'styled-components';
 import ButtonComponent from './buttton';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import DeleteBossModal from './modals/DeleteModal';
+import { toast } from 'react-toastify';
 
 const SideDrawer = styled(Dialog)`
   .MuiDialog-paper {
@@ -57,7 +60,6 @@ const ProfileSection = styled.div`
   align-items: center;
 `;
 
-// Update the ProfileImage styling
 const ProfileImage = styled.img`
   width: 64px;
   height: 64px;
@@ -66,7 +68,6 @@ const ProfileImage = styled.img`
   object-fit: cover;
 `;
 
-// Update the BossName styling
 const BossName = styled.h3`
   margin: 0 0 12px 0;
   font-family: 'Urbanist', sans-serif;
@@ -205,16 +206,67 @@ const ActionButtons = styled.div`
   background: white;
 `;
 
-const BossDetailsModal = ({ open, onClose, bossDetails }) => {
+const BossDetailsModal = ({ open, onClose, bossDetails, authToken }) => {
     const navigate = useNavigate();
+    const [openDeleteModal, setOpenDeleteModal] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [error, setError] = useState(null);
 
-    if (!bossDetails) return null;
+    const handleDeleteConfirm = async () => {
+        try {
+            setIsDeleting(true);
+            setError(null);
+            const bossId = bossDetails.id || bossDetails._id;
+            
+            const Info = localStorage.getItem("info");
+            if (!Info) {
+                throw new Error('No authentication found');
+            }
+            const token = JSON.parse(Info)?.token;
+            const userId = JSON.parse(Info)?.userId;
 
-    const handleViewRecommendations = () => {
-        onClose();
-        navigate(`/recommendations/${bossDetails._id}`);
+            const response = await axios.delete(
+                `http://localhost:5000/boss/deleteBoss/${bossId}?userId=${userId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (response.status === 200) {
+                toast.success("Boss deleted successfully");
+                setOpenDeleteModal(false);
+                onClose();
+                window.location.reload(); // Reload the page to refresh the data
+            }
+        } catch (error) {
+            console.error('Error deleting boss:', error);
+            if (error.response?.status === 401) {
+                toast.error('Unauthorized access. Please log in again.');
+                navigate('/');
+            } else {
+                toast.error('Failed to delete boss. Please try again.');
+            }
+        } finally {
+            setIsDeleting(false);
+        }
     };
 
+
+    const handleViewRecommendations = () => {
+        // Check for both id and _id since MongoDB sometimes returns either format
+        const bossId = bossDetails.id || bossDetails._id;
+        if (bossId) {
+            console.log('Navigating to recommendations with ID:', bossId);
+            onClose();
+            navigate(`/recommendations/${bossId}`);
+        } else {
+            console.error('Boss ID is missing', bossDetails);
+            // Optionally show an error message to the user
+            alert('Unable to view recommendations: Boss ID is missing');
+        }
+    };
     const ArrowIcon = () => (
         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
             <path d="M9.48339 8.51334C9.40346 8.51318 9.32687 8.48129 9.27043 8.42469C9.21399 8.36809 9.18233 8.29141 9.1824 8.21148L9.1884 3.82127L3.43915 9.5539C3.3825 9.61038 3.30574 9.64205 3.22575 9.64193C3.14576 9.64181 3.06908 9.60993 3.0126 9.55328C2.95612 9.49664 2.92446 9.41987 2.92457 9.33988C2.92469 9.25989 2.95658 9.18322 3.01322 9.12674L8.76247 3.3941L4.37226 3.3874C4.29416 3.38453 4.22022 3.35145 4.16603 3.29515C4.11183 3.23884 4.08161 3.1637 4.08172 3.08555C4.08183 3.0074 4.11227 2.93234 4.16663 2.87619C4.22099 2.82005 4.29502 2.78719 4.37313 2.78455L9.49167 2.79195C9.57159 2.79212 9.64819 2.824 9.70462 2.8806C9.76106 2.9372 9.79272 3.01389 9.79266 3.09381L9.78525 8.21235C9.78508 8.29228 9.7532 8.36887 9.6966 8.42531C9.64 8.48175 9.56331 8.51341 9.48339 8.51334Z" fill="#181C23" />
@@ -328,7 +380,7 @@ const BossDetailsModal = ({ open, onClose, bossDetails }) => {
                 />
                 <ButtonComponent
                     name="Delete Boss"
-                    onClick={() => { }}
+                    onClick={() => setOpenDeleteModal(true)}
                     styles={{
                         backgroundColor: "#CC0000",
                         margin: "0",
@@ -338,6 +390,12 @@ const BossDetailsModal = ({ open, onClose, bossDetails }) => {
                     }}
                 />
             </ActionButtons>
+            <DeleteBossModal
+                open={openDeleteModal}
+                onClose={() => setOpenDeleteModal(false)}
+                onDelete={handleDeleteConfirm}
+                isDeleting={isDeleting}
+            />
         </SideDrawer>
     );
 };

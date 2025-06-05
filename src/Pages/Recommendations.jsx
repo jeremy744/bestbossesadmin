@@ -41,39 +41,56 @@ const Recommendations = () => {
             fetchRecommendations();
         }
     }, [bossId]);
-    console.log('Current recommendations state:', recommendations);
-    console.log('Is loading:', loading);
 
     return (
-        <Container maxWidth="md" sx={{ py: 4 }}  >
+        <Box sx={{ maxWidth: '800px', mx: 'auto', p: 3, backgroundColor: '#ffffff', minHeight: '100vh' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 4, gap: 2 }}>
                 <IconButton
                     onClick={() => navigate(-1)}
                     sx={{
-                        bgcolor: 'background.paper',
+                        bgcolor: 'white',
+                        // border: '1px solid #E5E5E5',
+                        '&:hover': {
+                            bgcolor: '#f9f9f9'
+                        }
                     }}
                 >
                     <ArrowBackIcon />
                 </IconButton>
-                <Typography variant="h5" fontWeight={600}>
+                <Typography
+                    variant="h4"
+                    sx={{
+                        fontWeight: 600,
+                        color: '#1a1a1a',
+                        fontSize: '24px'
+                    }}
+                >
                     Recommendations
                 </Typography>
             </Box>
-
-            {loading ? (
-                <Box display="flex" justifyContent="center" py={8}>
-                    <CircularProgress />
-                </Box>
-            ) : recommendations.length > 0 ? (
-                recommendations.map((recommendation) => (
-                    <RecommendationsCard key={recommendation._id} data={recommendation} />
-                ))
-            ) : (
-                <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
-                    <Typography color="text.secondary">No recommendations found</Typography>
-                </Box>
-            )}
-        </Container>
+            <Box sx={{ borderRadius: '12px', p: 3, backgroundColor: '#FFFFFF', boxShadow: "-2px 2px 12px 0px rgba(0, 0, 0, 0.12)" }}>
+                {loading ? (
+                    <Box
+                        display="flex"
+                        flexDirection="column"
+                        justifyContent="center"
+                        alignItems="center"
+                        py={8}
+                        gap={2}
+                    >
+                        <CircularProgress size={40} sx={{ color: '#12188A' }} />
+                    </Box>
+                ) : recommendations.length > 0 ? (
+                    recommendations.map((recommendation) => (
+                        <RecommendationsCard key={recommendation._id} data={recommendation} />
+                    ))
+                ) : (
+                    <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+                        <Typography color="text.secondary">No recommendations found</Typography>
+                    </Box>
+                )}
+            </Box>
+        </Box>
     );
 };
 

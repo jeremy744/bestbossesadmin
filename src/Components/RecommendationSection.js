@@ -29,10 +29,11 @@ const RecommendationSection = ({ title, data, loading }) => {
         <Link 
           to={viewAllPath}
           style={{ 
-            color: "#12188A", 
-            textDecoration: "none",
+            color: "#000000", 
+            textDecoration: "underline",
             fontSize: "14px",
-            fontWeight: "500"
+            fontWeight: "500",
+            fontFamily: "Urbanist"
           }}
         >
           View All

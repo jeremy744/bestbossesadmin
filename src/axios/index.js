@@ -9,7 +9,6 @@ export const apiUrl =
     : "http://localhost:5000/";
 
 export const axiosInstance = axios.create({
-  //   baseURL: "https://riwa-backend-7a251027bbd5.herokuapp.com/",
   baseURL: apiUrl,
 });
 

@@ -59,12 +59,25 @@ const ViewButton = styled(Button)`
   background-color: #EDEEFF !important;
 `;
 
-const BossesTable = ({ data }) => {
+const BossesTable = ({ data, authToken }) => {
   const [openModal, setOpenModal] = useState(false);
   const [selectedBoss, setSelectedBoss] = useState(null)
 
   const handleViewDetails = (boss) => {
-    setSelectedBoss(boss);
+    const bossWithDetails = {
+      ...boss,
+      _id: boss._id,
+      bossName: boss.bossName,
+      email: boss.email,
+      companyName: boss.companyName,
+      industry: boss.industry,
+      function: boss.function,
+      profilePicture: boss.profilePicture,
+      profileUrl: boss.profileUrl
+    };
+
+    console.log('Boss details with ID:', bossWithDetails);
+    setSelectedBoss(bossWithDetails);
     setOpenModal(true);
   };
 
@@ -87,7 +100,7 @@ const BossesTable = ({ data }) => {
           </TableHead>
           <TableBody>
             {data.map((boss, index) => (
-              <TableRow key={index}>
+              <TableRow key={boss._id}>
                 <StyledTableCell>
                   <NameCell>
                     <Avatar src={boss.profilePicture} alt={boss.bossName} />
@@ -113,6 +126,7 @@ const BossesTable = ({ data }) => {
           open={openModal}
           onClose={handleCloseModal}
           bossDetails={selectedBoss}
+          authToken={authToken}
         />
       )}
 

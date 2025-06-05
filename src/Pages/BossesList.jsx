@@ -46,15 +46,19 @@ const AllBosses = () => {
 
       // Transform data to match the table component's expected format
       const transformedData = response.map((boss) => ({
+        _id: boss._id, // Add this line to include the _id
         bossName: boss.bossName,
         email: boss.email,
         companyName: boss.companyName,
         industry: boss.industry,
         profilePicture: boss.profilePicture || "",
+        function: boss.function, // Include this if needed
+        profileUrl: boss.profileUrl // Include this if needed
       }));
 
+      console.log('Transformed data:', transformedData); // Debug log
       setAllData(transformedData);
-      setDisplayData(transformedData.slice(0, 10)); // Initial page
+      setDisplayData(transformedData.slice(0, 10));
     } catch (err) {
       console.log(err);
       setError("No Boss Record Found");
