@@ -36,18 +36,11 @@
 
 /* Sidebar */
 .sidebar__list {
-  width: "100%";
+  width: 100%;
   display: flex !important;
   justify-content: start !important;
-  align-items: "center" !important;
-  gap: "20px";
-}
-
-.table {
-  padding: 10px;
-  transform: translate(80px, 90px);
-  /* padding-right: 95px; */
-  width: calc(100% - 95px);
+  align-items: center !important;
+  gap: 20px;
 }
 
 /* Edit Resturant */
@@ -59,12 +52,6 @@
 @media (max-width: 700px) {
   * {
     font-size: 10px;
-  }
-
-  .table {
-    transform: translate(60px, 80px);
-    /* padding-right: 40px; */
-    width: 100%;
   }
 }
 

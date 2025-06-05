@@ -10,12 +10,12 @@ const ButtonComponent = ({ loader, name, onClick, dashboard, styles }) => {
         type="submit"
         className="login-submit"
         style={{
-          fontFamily: "Urbanist",
+          fontFamily:"Urbanist",
 
           padding: "10px 40px",
           margin: "20px auto",
           backgroundColor: "#12188A",
-          borderRadius: "10px",
+          borderRadius: "52px",
           textTransform: "capitalize",
           color: "white",
           "&:hover": {

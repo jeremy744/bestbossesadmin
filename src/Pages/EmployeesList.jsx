@@ -276,7 +276,14 @@ function EnhancedTable({ data, setData, setReloadData }) {
   };
 
   return (
-    <div>
+    <div style={{
+      padding: "24px",
+      backgroundColor: "#f5f6fe",
+      minHeight: "100vh",
+      marginLeft: "240px", // Add left margin for sidebar
+      width: "calc(100% - 240px)", // Adjust width to account for sidebar
+      marginTop: "64px"
+    }}>
       {loader ? (
         <div style={{ display: "flex", justifyContent: "center" }}>
           <CircularProgress />
@@ -402,7 +409,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
               style={{
                 fontSize: "22px",
                 fontWeight: "bold",
-                fontFamily: "Urbanist",
+                fontFamily:"Urbanist",
               }}
             >
               Delete?
@@ -411,7 +418,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
               style={{
                 marginTop: "10px",
                 fontSize: "16px",
-                fontFamily: "Urbanist",
+                fontFamily:"Urbanist",
               }}
             >
               Are you sure you want to delete?

@@ -335,7 +335,14 @@ function EnhancedTable({ data, setData, setReloadData }) {
   };
 
   return (
-    <div>
+    <div style={{
+      padding: "24px",
+      backgroundColor: "#f5f6fe",
+      minHeight: "100vh",
+      marginLeft: "240px",
+      width: "calc(100% - 240px)",
+      marginTop: "64px"
+    }}>
       {loader ? (
         <div style={{ display: "flex", justifyContent: "center" }}>
           <CircularProgress />
@@ -450,7 +457,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
                               style={{
                                 display: "flex",
                                 gap: "20px",
-                                fontFamily: "Urbanist",
+                                fontFamily:"Urbanist",
                               }}
                             >
                               <p
@@ -504,7 +511,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
               style={{
                 fontSize: "22px",
                 fontWeight: "bold",
-                fontFamily: "Urbanist",
+                fontFamily:"Urbanist",
               }}
             >
               Delete?
@@ -513,7 +520,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
               style={{
                 marginTop: "10px",
                 fontSize: "16px",
-                fontFamily: "Urbanist",
+                fontFamily:"Urbanist",
               }}
             >
               Are you sure you want to delete?
@@ -564,7 +571,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
               style={{
                 fontSize: "22px",
                 fontWeight: "bold",
-                fontFamily: "Urbanist",
+                fontFamily:"Urbanist",
               }}
             >
               Approve?
@@ -573,7 +580,7 @@ function EnhancedTable({ data, setData, setReloadData }) {
               style={{
                 marginTop: "10px",
                 fontSize: "16px",
-                fontFamily: "Urbanist",
+                fontFamily:"Urbanist",
               }}
             >
               Are you sure you want to Approve?

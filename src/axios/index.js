@@ -6,7 +6,7 @@ const environment = "prod";
 export const apiUrl =
   environment === "dev"
     ? "http://localhost:5000/"
-    : "https://bossess-backend-e593ba220e57.herokuapp.com/";
+    : "http://localhost:5000/";
 
 export const axiosInstance = axios.create({
   //   baseURL: "https://riwa-backend-7a251027bbd5.herokuapp.com/",
@@ -26,13 +26,20 @@ axiosInstance.interceptors.request.use(
   }
 );
 axiosInstance.interceptors.response.use(
-  function (config) {
-    return config;
+  function (response) {
+    return response;
   },
-  function (err) {
-    if (err.response.status === 401) {
-      window.location.href = "/";
-      return Promise.reject(err);
+  function (error) {
+    if (error.response?.status === 401) {
+      // Clear any auth data
+      localStorage.clear();
+      sessionStorage.clear();
+
+      // Redirect to login page
+      if (window.location.pathname !== "/") {
+        window.location.href = "/";
+      }
     }
+    return Promise.reject(error);
   }
 );
