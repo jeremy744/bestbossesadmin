@@ -11,8 +11,6 @@ import {
   Button,
   Paper,
 } from "@mui/material";
-import { useState } from "react";
-import BossDetailsModal from "./SideModal";
 
 const StyledTableContainer = styled(TableContainer)`
   background: #fff;
@@ -29,14 +27,14 @@ const HeaderCell = styled(TableCell)`
   font-size: 14px;
   background: #f8f8f8;
   border-bottom: 1px solid #e0e0e0;
-  font-family: 'Urbanist';
+  font-family: "Urbanist";
 `;
 
 const StyledTableCell = styled(TableCell)`
   font-size: 14px;
   color: #222;
   border-bottom: 1px solid #f0f0f0;
-  font-family: 'Urbanist';
+  font-family: "Urbanist";
 `;
 
 const NameCell = styled.div`
@@ -44,93 +42,71 @@ const NameCell = styled.div`
   align-items: center;
   gap: 12px;
   font-weight: 500;
-  font-family: 'Urbanist';
+  font-family: "Urbanist";
 `;
 
-const ViewButton = styled(Button)`
+const ActionButton = styled(Button)`
   border-radius: 24px !important;
-  border: 1.5px solid #12188a !important;
-  color: #12188a !important;
   padding: 4px 18px !important;
   text-transform: none !important;
   font-weight: 500;
   font-size: 12px;
-  font-family: 'Urbanist';
-  background-color: #EDEEFF !important;
+  font-family: "Urbanist";
+  ${({ variant }) =>
+    variant === "delete"
+      ? `
+    border: 1.5px solid #DC2626 !important;
+    color: #DC2626 !important;
+    background-color: #FEE2E2 !important;
+  `
+      : `
+    border: 1.5px solid #12188a !important;
+    color: #12188a !important;
+    background-color: #EDEEFF !important;
+  `}
 `;
 
-const BossesTable = ({ data, authToken }) => {
-  const [openModal, setOpenModal] = useState(false);
-  const [selectedBoss, setSelectedBoss] = useState(null)
-
-  const handleViewDetails = (boss) => {
-    const bossWithDetails = {
-      ...boss,
-      _id: boss._id,
-      bossName: boss.bossName,
-      email: boss.email,
-      companyName: boss.companyName,
-      industry: boss.industry,
-      function: boss.function,
-      profilePicture: boss.profilePicture,
-      profileUrl: boss.profileUrl
-    };
-
-    console.log('Boss details with ID:', bossWithDetails);
-    setSelectedBoss(bossWithDetails);
-    setOpenModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setOpenModal(false);
-  };
-
+const BossesTable = ({ data, columns, onActionClick, showAvatar = false, avatarField = "", nameField = "", actionLabel = "" }) => {
   return (
-    <>
-      <StyledTableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <HeaderCell>Boss Name</HeaderCell>
-              <HeaderCell>Email</HeaderCell>
-              <HeaderCell>Company</HeaderCell>
-              <HeaderCell>Industry</HeaderCell>
-              <HeaderCell>Recommendation</HeaderCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {data.map((boss, index) => (
-              <TableRow key={boss._id}>
-                <StyledTableCell>
-                  <NameCell>
-                    <Avatar src={boss.profilePicture} alt={boss.bossName} />
-                    {boss.bossName}
-                  </NameCell>
-                </StyledTableCell>
-                <StyledTableCell>{boss.email}</StyledTableCell>
-                <StyledTableCell>{boss.companyName}</StyledTableCell>
-                <StyledTableCell>{boss.industry}</StyledTableCell>
-                <StyledTableCell>
-                  <ViewButton onClick={() => handleViewDetails(boss)}>
-                    View Details
-                  </ViewButton>
-                </StyledTableCell>
-              </TableRow>
+    <StyledTableContainer component={Paper}>
+      <Table>
+        <TableHead>
+          <TableRow>
+            {columns.map((column) => (
+              <HeaderCell key={column.key}>{column.label}</HeaderCell>
             ))}
-          </TableBody>
-        </Table>
-      </StyledTableContainer>
-
-      {selectedBoss && (
-        <BossDetailsModal
-          open={openModal}
-          onClose={handleCloseModal}
-          bossDetails={selectedBoss}
-          authToken={authToken}
-        />
-      )}
-
-    </>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {data.map((item, rowIndex) => (
+            <TableRow key={item._id || rowIndex}>
+              {columns.map((column) => (
+                <StyledTableCell key={column.key}>
+                  {column.key === "action" ? (
+                    <ActionButton
+                      variant={actionLabel === "Delete" ? "delete" : "view"}
+                      onClick={() => onActionClick(item)}
+                    >
+                      {actionLabel}
+                    </ActionButton>
+                  ) : column.key === nameField && showAvatar ? (
+                    <NameCell>
+                      <Avatar
+                        src={item[avatarField] || "/assets/boss1.svg"}
+                        alt={item[nameField]}
+                      />
+                      {item[column.key]}
+                    </NameCell>
+                  ) : (
+                    item[column.key]
+                  )}
+                </StyledTableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </StyledTableContainer>
   );
 };
 

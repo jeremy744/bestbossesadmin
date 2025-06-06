@@ -1,7 +1,6 @@
 import React from 'react';
 import { Modal, Box, Typography, Button, CircularProgress } from '@mui/material';
 import styled from 'styled-components';
-import ButtonComponent from '../buttton';
 
 const ModalContainer = styled(Box)`
   position: absolute;
@@ -15,24 +14,6 @@ const ModalContainer = styled(Box)`
   text-align: center;
 `;
 
-const CloseIcon = styled.div`
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  cursor: pointer;
-`;
-
-const IconWrapper = styled.div`
-  width: 64px;
-  height: 64px;
-  background: #12188A;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 24px;
-`;
-
 const DeleteButton = styled(Button)`
   && {
     background-color: #CC0000;
@@ -41,7 +22,7 @@ const DeleteButton = styled(Button)`
     padding: 12px;
     border-radius: 8px;
     text-transform: none;
-    font-family: 'Urbanist', sans-serif;
+    font-family: 'Urbanist';
     margin-top: 24px;
 
     &:hover {
@@ -50,45 +31,67 @@ const DeleteButton = styled(Button)`
   }
 `;
 
-const DeleteBossModal = ({ open, onClose, onDelete, isDeleting, error }) => {
+const DeleteModal = ({ 
+  open, 
+  onClose, 
+  onDelete, 
+  isDeleting = false, 
+  error,
+  title = "Are You Sure You Want to Delete?",
+  description = "This action cannot be undone.",
+  deleteButtonText = "Delete",
+  showIcon = true,
+  children
+}) => {
   return (
     <Modal open={open} onClose={onClose}>
       <ModalContainer>
-        <CloseIcon onClick={onClose}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M18 6L6 18M6 6l12 12" stroke="#000" strokeWidth="2" strokeLinecap="round"/>
+        {showIcon && (
+          <svg xmlns="http://www.w3.org/2000/svg" width="158" height="144" viewBox="0 0 158 144" fill="none">
+            <rect opacity="0.5" x="14.3691" width="51.5427" height="51.5427" rx="10" fill="#9499FF" />
+            <rect opacity="0.5" x="128.32" y="32.8672" width="29.3594" height="29.3594" rx="10" fill="#3A43FF" />
+            <rect opacity="0.5" x="0.320312" y="74.8672" width="31.5329" height="31.5329" rx="8" fill="#898FFF" />
+            <rect opacity="0.5" x="114.607" y="106.82" width="36.5935" height="36.5935" rx="8" fill="url(#paint0_linear_802_4528)" />
+            <circle cx="83.7969" cy="78.375" r="60" fill="#12188A" />
+            <path d="M65.4629 58.5L102.289 98.2333" stroke="white" stroke-width="6.57608" stroke-linecap="round" />
+            <path d="M102.289 58.5L65.463 98.2333" stroke="white" stroke-width="6.57608" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="paint0_linear_802_4528" x1="106.82" y1="106.999" x2="153.32" y2="145.499" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#12188A" />
+                <stop offset="1" stop-color="#222CF3" stop-opacity="0" />
+              </linearGradient>
+            </defs>
           </svg>
-        </CloseIcon>
-        
-        <IconWrapper>
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <path d="M24 8L8 24M8 8l16 16" stroke="#FFF" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
-        </IconWrapper>
+        )}
 
-        <Typography
-          variant="h5"
-          sx={{
-            fontSize: '24px',
-            fontWeight: 600,
-            marginBottom: '16px',
-            fontFamily: 'Urbanist, sans-serif'
-          }}
-        >
-          Are You Sure You Want to Delete This Boss?
-        </Typography>
+        {children ? (
+          children
+        ) : (
+          <>
+            <Typography
+              variant="h5"
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600,
+                marginBottom: '16px',
+                fontFamily: 'Urbanist'
+              }}
+            >
+              {title}
+            </Typography>
 
-        <Typography
-          sx={{
-            color: '#666666',
-            fontSize: '14px',
-            lineHeight: '20px',
-            fontFamily: 'Urbanist, sans-serif'
-          }}
-        >
-          This will permanently remove the boss and all associated recommendations from the platform. 
-          This action cannot be undone.
-        </Typography>
+            <Typography
+              sx={{
+                color: '#666666',
+                fontSize: '14px',
+                lineHeight: '20px',
+                fontFamily: 'Urbanist'
+              }}
+            >
+              {description}
+            </Typography>
+          </>
+        )}
 
         {error && (
           <Typography
@@ -96,7 +99,7 @@ const DeleteBossModal = ({ open, onClose, onDelete, isDeleting, error }) => {
               color: '#CC0000',
               fontSize: '14px',
               marginTop: '12px',
-              fontFamily: 'Urbanist, sans-serif'
+              fontFamily: 'Urbanist'
             }}
           >
             {error}
@@ -110,10 +113,10 @@ const DeleteBossModal = ({ open, onClose, onDelete, isDeleting, error }) => {
           {isDeleting ? (
             <>
               <CircularProgress size={20} color="inherit" sx={{ mr: 1 }} />
-              Deleting...
+              {`${deleteButtonText}ing...`}
             </>
           ) : (
-            "Delete Boss"
+            deleteButtonText
           )}
         </DeleteButton>
       </ModalContainer>
@@ -121,4 +124,4 @@ const DeleteBossModal = ({ open, onClose, onDelete, isDeleting, error }) => {
   );
 };
 
-export default DeleteBossModal;
+export default DeleteModal;
