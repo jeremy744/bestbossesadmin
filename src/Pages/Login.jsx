@@ -1,47 +1,42 @@
 import React, { useEffect, useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
 import ButtonComponent from "../Components/buttton";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebaseConfig";
 import Footer from "../Components/Footer";
 import { LoginUser } from "../NetworkCalls/Products/ServerReq";
-import { apiUrl, axiosInstance } from "../axios";
+import { apiUrl } from "../axios";
 import axios from "axios";
+import { checkAuth } from "../utils/auth";
 
 const Login = () => {
-  const history = useNavigate();
+  const navigate = useNavigate();
   const [loader, setLoader] = useState(false);
   const [Error, setError] = useState("");
-
   const [data, setData] = useState({
     email: "",
     password: "",
   });
-
   const [passwordTyping, setPasswordTyping] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
 
-  const isAdmin = localStorage.getItem("uid");
+  useEffect(() => {
+    // Redirect to dashboard if already logged in
+    if (checkAuth()) {
+      navigate("/dashboard");
+    }
+  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    //  console.log("e.target",e.target.value)
-
-    if (name == "password") {
+    if (name === "password") {
       setPasswordTyping(true);
     }
-    if (value == "") {
+    if (value === "") {
       setPasswordTyping(false);
     }
-
-    setData((preValue) => {
-      return {
-        ...preValue,
-        [name]: value,
-      };
-    });
+    setData((preValue) => ({
+      ...preValue,
+      [name]: value,
+    }));
   };
 
   const handleSubmit = async (event) => {
@@ -50,21 +45,16 @@ const Login = () => {
     setError("");
     try {
       const response = await axios.post(`${apiUrl}user/loginAdmin`, data);
-      console.log("response", response);
       if (response?.data?.success) {
-        console.log("---: ", response.data.data);
-        let user = {
+        const user = {
           userId: response.data.data.userId,
           token: response?.data.data.token,
           userName: response?.data.data.userName,
         };
-
         localStorage.setItem("info", JSON.stringify(user));
-        history({ pathname: "/dashboard/bosses_list" });
-        setLoader(false);
+        navigate("/dashboard");
       }
     } catch (error) {
-      setLoader(true);
       if (error?.response?.data?.response?.message) {
         setError(error?.response?.data?.response?.message);
       } else {
@@ -74,22 +64,6 @@ const Login = () => {
       setLoader(false);
     }
   };
-
-  // const checkUserToken = () => {
-  //   const Info = localStorage.getItem("info");
-  //   const userToken = JSON.parse(Info)?.token;
-
-  //   if (userToken || userToken !== "undefined") {
-  //     setIsLoggedIn(true);
-  //     return history("/dashboard/bosses_list");
-  //   }
-
-  //   setIsLoggedIn(false);
-  // };
-
-  // useEffect(() => {
-  //   checkUserToken();
-  // }, [isLoggedIn]);
 
   return (
     <>
@@ -101,6 +75,7 @@ const Login = () => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
+          backgroundColor: "#F5F6FA",
           alignItems: "center",
           position: "relative",
         }}

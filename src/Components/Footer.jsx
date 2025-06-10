@@ -19,14 +19,11 @@ const Footer = () => {
       }}
     >
       <p>© 2023 . All rights reserved.</p>
-      <Link to="/privacy-policy" style={{ color: "#181C23", textDecoration: "none" }}>
+      <Link to="/privacy" style={{ color: "#181C23", textDecoration: "underline" }}>
         Privacy Policy
       </Link>
-      <Link to="/terms-of-service" style={{ color: "#181C23", textDecoration: "none" }}>
+      <Link to="/terms" style={{ color: "#181C23", textDecoration: "underline" }}>
         Terms of Service
-      </Link>
-      <Link to="/cookie-settings" style={{ color: "#181C23", textDecoration: "none" }}>
-        Cookies Settings
       </Link>
     </div>
   );
