@@ -11,14 +11,21 @@ import { axiosInstance } from "../axios/index";
 import ConfirmRejectModal from "../Components/modals/ConfirmRejectModal";
 import ConfirmApproveModal from "../Components/modals/ConfirmApproveModal";
 
-const PageContainer = styled.div`
-  padding: 24px;
-  background-color: #f5f6fe;
-  min-height: 100vh;
-  margin-left: 240px;
-  width: calc(100% - 240px);
-  margin-top: 64px;
-`;
+const PageContainer = styled('div')(({ theme }) => ({
+  padding: "16px",
+  backgroundColor: "#f5f6fe",
+  minHeight: "100vh",
+  marginLeft: "40px",
+  width: "calc(100% - 40px)",
+  marginTop: "64px",
+
+  '@media (max-width: 768px)': {
+    marginRight: "auto",
+    marginLeft: "auto",
+    width: "100%",
+    padding: "12px"
+  }
+}));
 
 const Title = styled.h1`
   font-family: 'Urbanist';
@@ -46,9 +53,22 @@ const PendingRequests = () => {
   const [approveLoading, setApproveLoading] = useState(false);
   const [rejectLoading, setRejectLoading] = useState(false);
 
+  const renderNameWithIcon = (name, profileUrl) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      {name}
+      {profileUrl && (
+        <a href={profileUrl} target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M5.92962 2.31053H2.2324C1.90555 2.31053 1.59208 2.44037 1.36096 2.67149C1.12984 2.90261 1 3.21608 1 3.54293V9.70496C1 10.0318 1.12984 10.3453 1.36096 10.5764C1.59208 10.8075 1.90555 10.9374 2.2324 10.9374H8.39443C8.72128 10.9374 9.03475 10.8075 9.26587 10.5764C9.49699 10.3453 9.62683 10.0318 9.62683 9.70496V6.00774M5.31342 6.62395L10.8592 1.07812M10.8592 1.07812H7.77823M10.8592 1.07812V4.15914" stroke="#181C23" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </a>
+      )}
+    </div>
+  );
+
   const columns = [
-    { key: "userName", label: "Recommended By" },
-    { key: "bossName", label: "Boss Name" },
+    { key: "userName", label: "Recommended By", renderer: (_, item) => renderNameWithIcon(item.userName, item.userProfileUrl) },
+    { key: "bossName", label: "Boss Name", renderer: (_, item) => renderNameWithIcon(item.bossName, item.profileUrl) },
     { key: "companyName", label: "Company" },
     { key: "industry", label: "Industry" },
     { key: "action", label: "Recommendation" }

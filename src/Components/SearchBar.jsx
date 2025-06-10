@@ -4,28 +4,55 @@ import styled from "styled-components";
 
 const SearchContainer = styled(Box)`
   background: white;
-  padding: 12px 20px;
+  padding: 16px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   display: flex;
-  height: 92px;
+  flex-wrap: wrap;
+  gap: 16px;
   align-items: center;
   max-width: 1000px;
   margin: 0 auto;
   font-family: 'Urbanist';
+  min-height: 92px;
+
+  @media (max-width: 768px) {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 12px 8px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
 `;
 
 const StyledTextField = styled(TextField)`
   flex: 1;
-  margin-right: 6px; // Optional for tighter control
+  min-width: 160px;
+  font-family: 'Urbanist';
+
+  @media (max-width: 768px) {
+    min-width: 140px;
+  }
+
+  @media (max-width: 480px) {
+    width: 100%;
+    min-width: unset;
+  }
 
   & .MuiOutlinedInput-root {
     border-radius: 8px;
     height: 40px;
-    width: 198px;
     background: #ffffff;
     border: 1px solid #d1d5db;
     font-family: 'Urbanist';
+
+    @media (max-width: 480px) {
+      width: 100%;
+    }
   }
 
   & .MuiInputBase-input {
@@ -47,6 +74,7 @@ const StyledTextField = styled(TextField)`
     padding: 8px 16px;
     font-size: 14px;
     color: #374151;
+    font-family: 'Urbanist';
     
     &.MuiSelect-select {
       &:empty:before {
@@ -56,7 +84,6 @@ const StyledTextField = styled(TextField)`
     }
   }
 
-  /* Custom styling for select placeholder */
   & .MuiSelect-select[aria-expanded="false"] {
     color: ${props => props.showPlaceholder ? '#9ca3af' : '#374151'};
   }
@@ -67,12 +94,18 @@ const SearchButton = styled(Button)`
   color: white;
   border-radius: 8px;
   height: 40px;
-  padding: 0 32px;
-  width: 198px;
+  padding: 0 24px;
+  min-width: 120px;
   font-weight: 600;
   font-size: 14px;
   text-transform: none;
   font-family: 'Urbanist';
+  white-space: nowrap;
+  
+  @media (max-width: 480px) {
+    width: 100%;
+    margin-top: 8px;
+  }
   
   &:hover {
     background: #0d147a;

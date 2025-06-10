@@ -18,9 +18,39 @@ const StyledAppBar = styled(AppBar)({
   boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
   marginLeft: drawerWidth,
   width: `calc(100% - ${drawerWidth}px)`,
+  '@media (max-width: 768px)': {
+    marginLeft: 0,
+    width: '100%',
+  }
 });
 
-const SidebarContainer = styled('div')({
+const StyledToolbar = styled(Toolbar)({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end', // Desktop: logout button on right
+  '@media (max-width: 768px)': {
+    justifyContent: 'space-between', // Mobile: hamburger left, logout right
+    padding: '0 16px', // Add some padding for mobile
+  }
+});
+
+const Backdrop = styled('div')(({ isOpen }) => ({
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  opacity: isOpen ? 1 : 0,
+  visibility: isOpen ? 'visible' : 'hidden',
+  transition: 'opacity 0.3s ease-in-out, visibility 0.3s ease-in-out',
+  zIndex: 1100,
+  '@media (min-width: 769px)': {
+    display: 'none'
+  }
+}));
+
+const SidebarContainer = styled('div')(({ theme, isOpen }) => ({
   width: drawerWidth,
   height: '100vh',
   position: 'fixed',
@@ -33,6 +63,13 @@ const SidebarContainer = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   overflowY: 'auto',
+  transition: 'transform 0.3s ease-in-out',
+  '@media (max-width: 768px)': {
+    transform: isOpen ? 'translateX(0)' : 'translateX(-100%)',
+    width: '280px',
+    top: 56,
+    height: `110vh`,
+  },
   '&::after': {
     content: '""',
     position: 'absolute',
@@ -43,7 +80,7 @@ const SidebarContainer = styled('div')({
     backgroundColor: '#ffffff',
     zIndex: -1,
   },
-});
+}));
 
 const LogoContainer = styled('div')({
   display: 'flex',
@@ -87,7 +124,6 @@ const StyledListItem = styled(ListItem, {
   },
 }));
 
-
 const LogoutButton = styled('div')({
   display: 'flex',
   width: '116px',
@@ -116,16 +152,74 @@ const LogoutButton = styled('div')({
   }
 });
 
+const MenuButton = styled('button')({
+  display: 'none',
+  background: 'none',
+  border: 'none',
+  padding: '8px',
+  cursor: 'pointer',
+  '@media (max-width: 768px)': {
+    display: 'block'
+  }
+});
+
+const MainContent = styled('div')(({ theme }) => ({
+  flexGrow: 1,
+  marginLeft: drawerWidth,
+  transition: 'margin-left 0.3s ease-in-out',
+  '@media (max-width: 768px)': {
+    marginLeft: 0
+  }
+}));
+
 export default function Sidebar({ Loading, children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [hoveredItem, setHoveredItem] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Close sidebar on window resize if in mobile view
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 768) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Prevent body scroll when mobile sidebar is open
+  React.useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
+
+  const toggleSidebar = () => {
+    setIsOpen(!isOpen);
+  };
+
+  const closeSidebar = () => {
+    setIsOpen(false);
+  };
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', overflowX: 'hidden' }}>
       <CssBaseline />
       <StyledAppBar position="fixed">
-        <Toolbar style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <StyledToolbar>
+          <MenuButton onClick={toggleSidebar}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2">
+              <path d="M3 12h18M3 6h18M3 18h18" />
+            </svg>
+          </MenuButton>
           <LogoutButton onClick={() => logout(navigate)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -134,12 +228,13 @@ export default function Sidebar({ Loading, children }) {
             </svg>
             <span className="logout-text">Logout</span>
           </LogoutButton>
-        </Toolbar>
+        </StyledToolbar>
       </StyledAppBar>
 
       {!Loading && (
         <>
-          <SidebarContainer>
+          <Backdrop isOpen={isOpen} onClick={closeSidebar} />
+          <SidebarContainer isOpen={isOpen}>
             <LogoContainer>
               <img src="/assets/bosses__logo.svg" alt="Best Bosses Logo" style={{ maxWidth: '160px', height: 'auto' }} />
             </LogoContainer>
@@ -154,12 +249,12 @@ export default function Sidebar({ Loading, children }) {
                     key={index}
                     to={`/${route.name}`}
                     style={{ textDecoration: 'none', color: 'inherit' }}
+                    onClick={closeSidebar}
                   >
                     <StyledListItem
                       onMouseEnter={() => setHoveredItem(index)}
                       onMouseLeave={() => setHoveredItem(null)}
                       isSelected={isSelected}
-                      style={{ textDecoration: 'none' }}
                     >
                       <ListItemIcon>
                         <span style={{
@@ -181,7 +276,9 @@ export default function Sidebar({ Loading, children }) {
               })}
             </List>
           </SidebarContainer>
-          {children}
+          <MainContent>
+            {children}
+          </MainContent>
         </>
       )}
     </div>

@@ -7,12 +7,16 @@ import PendingRequests from '../Pages/PendingRequests';
 import Login from '../Pages/Login';
 import ProtectedRoute from '../utils/ProtectedRoute';
 import Recommendations from '../Pages/Recommendations';
+import TermsOfService from '../Pages/TermsOfService';
+import PrivacyPolicy from '../Pages/PrivacyPolicy';
 
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/login" element={<Login />} />
+      <Route path='/terms' element={<TermsOfService />} /> 
+      <Route path='/privacy' element={<PrivacyPolicy />} />
       <Route
         path="/dashboard"
         element={

@@ -8,14 +8,21 @@ import BossDetailsModal from "../Components/SideModal";
 import { GetAllData } from "../NetworkCalls/Products/ServerReq";
 import { apiUrl, axiosInstance } from "../axios/index";
 
-const PageContainer = styled.div`
-  padding: 24px;
-  background-color: #f5f6fe;
-  min-height: 100vh;
-  margin-left: 240px;
-  width: calc(100% - 240px);
-  margin-top: 64px;
-`;
+const PageContainer = styled('div')(({ theme }) => ({
+  padding: "16px",
+  backgroundColor: "#f5f6fe",
+  minHeight: "100vh",
+  marginLeft: "40px",
+  width: "calc(100% - 40px)",
+  marginTop: "64px",
+
+  '@media (max-width: 768px)': {
+    marginRight: "auto",
+    marginLeft: "auto",
+    width: "100%",
+    padding: "12px"
+  }
+}));
 
 const Title = styled.h1`
   font-family: 'Urbanist';

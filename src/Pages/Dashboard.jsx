@@ -2,6 +2,24 @@ import React, { useState, useEffect } from "react";
 import StatCard from "../Components/statsCard";
 import RecommendationSection from "../Components/RecommendationSection";
 import { axiosInstance } from "../axios/index";
+import { styled } from '@mui/material/styles';
+
+
+const DashboardContainer = styled('div')(({ theme }) => ({
+  padding: "16px",
+  backgroundColor: "#f5f6fe",
+  minHeight: "100vh",
+  marginLeft: "40px",
+  width: "calc(100% - 40px)",
+  marginTop: "64px",
+
+  '@media (max-width: 768px)': {
+    marginRight: "auto",
+    marginLeft: "auto",
+    width: "100%",
+    padding: "12px"
+  }
+}));
 const Dashboard = () => {
   const [counts, setCounts] = useState({
     totalUsers: 0,
@@ -87,16 +105,9 @@ const Dashboard = () => {
   ];
 
   return (
-    <div style={{
-      padding: "24px",
-      backgroundColor: "#f5f6fe",
-      minHeight: "100vh",
-      marginLeft: "240px",
-      width: "calc(100% - 240px)",
-      marginTop: "64px"
-    }}>
+    <DashboardContainer>
       <h1 style={{
-        fontSize: "32px",
+        fontSize: "clamp(24px, 4vw, 32px)",
         fontWeight: "700",
         marginBottom: "24px",
         color: "#1a1a1a",
@@ -107,7 +118,7 @@ const Dashboard = () => {
 
       <div style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
         gap: "16px",
         marginBottom: "32px",
       }}>
@@ -123,7 +134,7 @@ const Dashboard = () => {
 
       <div style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))",
+        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
         gap: "24px"
       }}>
         <RecommendationSection
@@ -137,9 +148,8 @@ const Dashboard = () => {
           loading={loading}
           viewType="recent"
         />
-
       </div>
-    </div>
+    </DashboardContainer >
   );
 };
 

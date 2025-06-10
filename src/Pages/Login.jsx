@@ -75,6 +75,7 @@ const Login = () => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
+          backgroundColor: "#F5F6FA",
           alignItems: "center",
           position: "relative",
         }}

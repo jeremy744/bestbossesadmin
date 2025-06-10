@@ -10,6 +10,8 @@ import {
   Avatar,
   Button,
   Paper,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 
 const StyledTableContainer = styled(TableContainer)`
@@ -19,6 +21,13 @@ const StyledTableContainer = styled(TableContainer)`
   overflow: hidden;
   margin: 24px auto;
   max-width: 1100px;
+  width: 100%;
+
+  @media (max-width: 768px) {
+    max-width: 100%;
+    margin: 12px auto;
+    border-radius: 8px;
+  }
 `;
 
 const HeaderCell = styled(TableCell)`
@@ -28,6 +37,13 @@ const HeaderCell = styled(TableCell)`
   background: #f8f8f8;
   border-bottom: 1px solid #e0e0e0;
   font-family: "Urbanist";
+  white-space: nowrap;
+  padding: 12px 16px;
+
+  @media (max-width: 600px) {
+    font-size: 12px;
+    padding: 8px;
+  }
 `;
 
 const StyledTableCell = styled(TableCell)`
@@ -35,6 +51,12 @@ const StyledTableCell = styled(TableCell)`
   color: #222;
   border-bottom: 1px solid #f0f0f0;
   font-family: "Urbanist";
+  padding: 12px 16px;
+
+  @media (max-width: 600px) {
+    font-size: 12px;
+    padding: 8px;
+  }
 `;
 
 const NameCell = styled.div`
@@ -43,6 +65,17 @@ const NameCell = styled.div`
   gap: 12px;
   font-weight: 500;
   font-family: "Urbanist";
+
+  @media (max-width: 600px) {
+    gap: 8px;
+  }
+`;
+
+const StyledAvatar = styled(Avatar)`
+  @media (max-width: 600px) {
+    width: 24px !important;
+    height: 24px !important;
+  }
 `;
 
 const ActionButton = styled(Button)`
@@ -64,12 +97,77 @@ const ActionButton = styled(Button)`
     color: #12188a !important;
     background-color: #EDEEFF !important;
   `}
+
+  @media (max-width: 600px) {
+    padding: 2px 12px !important;
+    font-size: 11px;
+  }
 `;
 
-const BossesTable = ({ data, columns, onActionClick, showAvatar = false, avatarField = "", nameField = "", actionLabel = "" }) => {
+const ResponsiveTable = styled(Table)`
+  @media (max-width: 480px) {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 4px;
+    }
+  }
+`;
+
+const BossesTable = ({
+  data,
+  columns,
+  onActionClick,
+  showAvatar = false,
+  avatarField = "",
+  nameField = "",
+  actionLabel = "",
+}) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+  const renderCell = (item, column) => {
+    if (column.renderer) {
+      return column.renderer(item[column.key], item);
+    }
+
+    if (column.key === "action") {
+      return (
+        <ActionButton
+          variant={actionLabel === "Delete" ? "delete" : "view"}
+          onClick={() => onActionClick(item)}
+        >
+          {actionLabel}
+        </ActionButton>
+      );
+    }
+
+    if (column.key === nameField && showAvatar) {
+      return (
+        <NameCell>
+          <StyledAvatar
+            src={item[avatarField] || "/assets/boss1.svg"}
+            alt={item[nameField]}
+          />
+          {item[column.key]}
+        </NameCell>
+      );
+    }
+
+    return item[column.key];
+  };
+
   return (
     <StyledTableContainer component={Paper}>
-      <Table>
+      <ResponsiveTable>
         <TableHead>
           <TableRow>
             {columns.map((column) => (
@@ -82,30 +180,13 @@ const BossesTable = ({ data, columns, onActionClick, showAvatar = false, avatarF
             <TableRow key={item._id || rowIndex}>
               {columns.map((column) => (
                 <StyledTableCell key={column.key}>
-                  {column.key === "action" ? (
-                    <ActionButton
-                      variant={actionLabel === "Delete" ? "delete" : "view"}
-                      onClick={() => onActionClick(item)}
-                    >
-                      {actionLabel}
-                    </ActionButton>
-                  ) : column.key === nameField && showAvatar ? (
-                    <NameCell>
-                      <Avatar
-                        src={item[avatarField] || "/assets/boss1.svg"}
-                        alt={item[nameField]}
-                      />
-                      {item[column.key]}
-                    </NameCell>
-                  ) : (
-                    item[column.key]
-                  )}
+                  {renderCell(item, column)}
                 </StyledTableCell>
               ))}
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </ResponsiveTable>
     </StyledTableContainer>
   );
 };

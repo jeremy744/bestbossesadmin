@@ -1,34 +1,128 @@
 import React from 'react';
 import { Modal, Box, Typography, Button, CircularProgress } from '@mui/material';
 import styled from 'styled-components';
+import CloseIcon from '@mui/icons-material/Close';
 
 const ModalContainer = styled(Box)`
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 400px;
-  background: #FFF;
+  width: min(420px, 90%);
+  background: #fff;
   border-radius: 20px;
-  padding: 32px 40px;
+  padding: clamp(20px, 4vw, 32px) clamp(24px, 5vw, 40px);
   text-align: center;
+  font-family: 'Urbanist';
+
+  @media (max-width: 480px) {
+    width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+`;
+
+const Title = styled(Typography)`
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: clamp(12px, 2vw, 16px);
+  font-family: 'Urbanist';
+  line-height: 1.3;
+`;
+
+const Description = styled(Typography)`
+  font-size: clamp(14px, 2vw, 16px);
+  color: #666666;
+  margin-bottom: clamp(20px, 3vw, 24px);
+  font-family: 'Urbanist';
+  line-height: 1.5;
+`;
+
+const ButtonContainer = styled(Box)`
+  display: flex;
+  gap: clamp(8px, 2vw, 16px);
+  justify-content: center;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+`;
+
+const CancelButton = styled(Button)`
+  && {
+    font-family: 'Urbanist';
+    font-size: clamp(14px, 2vw, 16px);
+    padding: 8px clamp(16px, 3vw, 24px);
+    border-radius: 8px;
+    text-transform: none;
+    font-weight: 500;
+    color: #1a1a1a;
+    border: 1px solid #e0e0e0;
+    min-width: 120px;
+
+    &:hover {
+      background-color: #f5f5f5;
+      border-color: #d0d0d0;
+    }
+
+    @media (max-width: 480px) {
+      width: 100%;
+    }
+  }
 `;
 
 const DeleteButton = styled(Button)`
   && {
-    background-color: #CC0000;
-    color: white;
-    width: 100%;
-    padding: 12px;
+    font-family: 'Urbanist';
+    font-size: clamp(14px, 2vw, 16px);
+    padding: 8px clamp(16px, 3vw, 24px);
     border-radius: 8px;
     text-transform: none;
-    font-family: 'Urbanist';
-    margin-top: 24px;
+    font-weight: 500;
+    background-color: #dc2626;
+    color: white;
+    min-width: 120px;
 
     &:hover {
-      background-color: #b30000;
+      background-color: #b91c1c;
+    }
+
+    &:disabled {
+      background-color: #ef4444;
+      color: white;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 480px) {
+      width: 100%;
     }
   }
+`;
+
+const CloseButton = styled.button`
+  position: absolute;
+  top: clamp(16px, 3vw, 24px);
+  right: clamp(16px, 3vw, 24px);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #666666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:hover {
+    color: #1a1a1a;
+  }
+`;
+
+const ErrorMessage = styled(Typography)`
+  color: #dc2626;
+  font-size: 14px;
+  margin-top: 8px;
+  font-family: 'Urbanist';
 `;
 
 const DeleteModal = ({ 
@@ -40,84 +134,54 @@ const DeleteModal = ({
   title = "Are You Sure You Want to Delete?",
   description = "This action cannot be undone.",
   deleteButtonText = "Delete",
-  showIcon = true,
   children
 }) => {
   return (
-    <Modal open={open} onClose={onClose}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      aria-labelledby="delete-modal-title"
+      aria-describedby="delete-modal-description"
+    >
       <ModalContainer>
-        {showIcon && (
-          <svg xmlns="http://www.w3.org/2000/svg" width="158" height="144" viewBox="0 0 158 144" fill="none">
-            <rect opacity="0.5" x="14.3691" width="51.5427" height="51.5427" rx="10" fill="#9499FF" />
-            <rect opacity="0.5" x="128.32" y="32.8672" width="29.3594" height="29.3594" rx="10" fill="#3A43FF" />
-            <rect opacity="0.5" x="0.320312" y="74.8672" width="31.5329" height="31.5329" rx="8" fill="#898FFF" />
-            <rect opacity="0.5" x="114.607" y="106.82" width="36.5935" height="36.5935" rx="8" fill="url(#paint0_linear_802_4528)" />
-            <circle cx="83.7969" cy="78.375" r="60" fill="#12188A" />
-            <path d="M65.4629 58.5L102.289 98.2333" stroke="white" stroke-width="6.57608" stroke-linecap="round" />
-            <path d="M102.289 58.5L65.463 98.2333" stroke="white" stroke-width="6.57608" stroke-linecap="round" />
-            <defs>
-              <linearGradient id="paint0_linear_802_4528" x1="106.82" y1="106.999" x2="153.32" y2="145.499" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#12188A" />
-                <stop offset="1" stop-color="#222CF3" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-          </svg>
-        )}
+        <CloseButton onClick={onClose}>
+          <CloseIcon />
+        </CloseButton>
 
         {children ? (
           children
         ) : (
           <>
-            <Typography
-              variant="h5"
-              sx={{
-                fontSize: '24px',
-                fontWeight: 600,
-                marginBottom: '16px',
-                fontFamily: 'Urbanist'
-              }}
-            >
+            <Title variant="h5">
               {title}
-            </Typography>
+            </Title>
 
-            <Typography
-              sx={{
-                color: '#666666',
-                fontSize: '14px',
-                lineHeight: '20px',
-                fontFamily: 'Urbanist'
-              }}
-            >
+            <Description>
               {description}
-            </Typography>
+            </Description>
           </>
         )}
 
-        {error && (
-          <Typography
-            sx={{
-              color: '#CC0000',
-              fontSize: '14px',
-              marginTop: '12px',
-              fontFamily: 'Urbanist'
-            }}
+        <ButtonContainer>
+          <CancelButton
+            onClick={onClose}
+            disabled={isDeleting}
           >
-            {error}
-          </Typography>
-        )}
+            Cancel
+          </CancelButton>
+          <DeleteButton
+            onClick={onDelete}
+            disabled={isDeleting}
+          >
+            {isDeleting ? <CircularProgress size={20} color="inherit" /> : deleteButtonText}
+          </DeleteButton>
+        </ButtonContainer>
 
-        <DeleteButton
-          onClick={onDelete}
-          disabled={isDeleting}
-        >
-          {isDeleting ? (
-            <>
-              <CircularProgress size={20} color="inherit" sx={{ mr: 1, color: '#fff' }} />
-            </>
-          ) : (
-            deleteButtonText
-          )}
-        </DeleteButton>
+        {error && (
+          <ErrorMessage>
+            {error}
+          </ErrorMessage>
+        )}
       </ModalContainer>
     </Modal>
   );
