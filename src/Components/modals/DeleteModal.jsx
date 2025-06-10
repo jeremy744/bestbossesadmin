@@ -112,8 +112,7 @@ const DeleteModal = ({
         >
           {isDeleting ? (
             <>
-              <CircularProgress size={20} color="inherit" sx={{ mr: 1 }} />
-              {`${deleteButtonText}ing...`}
+              <CircularProgress size={20} color="inherit" sx={{ mr: 1, color: '#fff' }} />
             </>
           ) : (
             deleteButtonText

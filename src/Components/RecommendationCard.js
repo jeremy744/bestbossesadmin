@@ -1,6 +1,19 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
-const RecommendationCard = ({ name, company, industry, image }) => {
+const RecommendationCard = ({ name, company, industry, image, id, viewType = "pending" }) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (viewType === "recent") {
+      navigate(`/bosses?bossId=${id}`);
+    } else {
+      navigate(`/recommendations/${id}`);
+    }
+  };
+
+  const buttonLabel = viewType === "recent" ? "View Details" : "Read Recommendation";
+
   return (
     <div style={{
       display: "flex",
@@ -19,18 +32,21 @@ const RecommendationCard = ({ name, company, industry, image }) => {
           <div style={{ fontSize: "12px", color: "#999" }}>{industry}</div>
         </div>
       </div>
-      <button style={{
-        border: "1px solid #12188A",
-        color: "#12188A",
-        borderRadius: "20px",
-        padding: "6px 12px",
-        fontSize: "13px",
-        fontWeight: "500",
-        backgroundColor: "#EDEEFF",
-        cursor: "pointer",
-        fontFamily:"Urbanist",
-      }}>
-        Read Recommendation
+      <button
+        style={{
+          border: "1px solid #12188A",
+          color: "#12188A",
+          borderRadius: "20px",
+          padding: "6px 12px",
+          fontSize: "13px",
+          fontWeight: "500",
+          backgroundColor: "#EDEEFF",
+          cursor: "pointer",
+          fontFamily: "Urbanist",
+        }}
+        onClick={handleClick}
+      >
+        {buttonLabel}
       </button>
     </div>
   );

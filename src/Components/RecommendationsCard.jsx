@@ -7,10 +7,37 @@ import {
   Box,
   Stack
 } from '@mui/material';
-import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DeleteModal from './modals/DeleteModal';
+import { axiosInstance } from '../axios';
 
-const RecommendationsCard = ({ data }) => {
+const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
+  const [openDeleteModal, setOpenDeleteModal] = React.useState(false);
+  const [isDeleting, setIsDeleting] = React.useState(false);
+  const [error, setError] = React.useState('');
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    setError('');
+    try {
+        const response = await axiosInstance.delete(
+            `/recommendation/deleteRecommendation/${data._id}`
+        );
+
+        if (response.data.success) {
+            setOpenDeleteModal(false);
+            if (typeof reloadData === 'function') {
+                reloadData(); // Call the reload function after successful deletion
+            }
+        } else {
+            setError(response.data.message || 'Delete failed');
+        }
+    } catch (err) {
+        setError(err.response?.data?.message || 'Server error');
+    } finally {
+        setIsDeleting(false);
+    }
+  };
+
   const formatTimeAgo = (date) => {
     const now = new Date();
     const diffInMinutes = Math.floor((now - new Date(date)) / (1000 * 60));
@@ -90,6 +117,7 @@ const RecommendationsCard = ({ data }) => {
                   backgroundColor: '#f9f9f9'
                 }
               }}
+              onClick={() => setOpenDeleteModal(true)}
             >
               Delete <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24" fill="none">
                 <path d="M11.2656 9.375C11.2656 9.27554 11.2261 9.18016 11.1558 9.10983C11.0855 9.03951 10.9901 9 10.8906 9C10.7912 9 10.6958 9.03951 10.6255 9.10983C10.5551 9.18016 10.5156 9.27554 10.5156 9.375V17.625C10.5156 17.7245 10.5551 17.8198 10.6255 17.8902C10.6958 17.9605 10.7912 18 10.8906 18C10.9901 18 11.0855 17.9605 11.1558 17.8902C11.2261 17.8198 11.2656 17.7245 11.2656 17.625V9.375ZM14.6406 9C14.7401 9 14.8355 9.03951 14.9058 9.10983C14.9761 9.18016 15.0156 9.27554 15.0156 9.375V17.625C15.0156 17.7245 14.9761 17.8198 14.9058 17.8902C14.8355 17.9605 14.7401 18 14.6406 18C14.5412 18 14.4458 17.9605 14.3755 17.8902C14.3051 17.8198 14.2656 17.7245 14.2656 17.625V9.375C14.2656 9.27554 14.3051 9.18016 14.3755 9.10983C14.4458 9.03951 14.5412 9 14.6406 9ZM16.1406 4.875V5.25H22.1406C22.2401 5.25 22.3355 5.28951 22.4058 5.35984C22.4761 5.43016 22.5156 5.52554 22.5156 5.625C22.5156 5.72446 22.4761 5.81984 22.4058 5.89016C22.3355 5.96049 22.2401 6 22.1406 6H20.2334L19.0124 19.4303C18.9362 20.2691 18.5491 21.0492 17.9271 21.6172C17.3051 22.1852 16.4932 22.5001 15.6509 22.5H9.88037C9.03806 22.5001 8.22615 22.1852 7.60416 21.6172C6.98217 21.0492 6.59506 20.2691 6.51888 19.4303L5.29788 6H3.39062C3.29117 6 3.19579 5.96049 3.12546 5.89016C3.05513 5.81984 3.01562 5.72446 3.01562 5.625C3.01562 5.52554 3.05513 5.43016 3.12546 5.35984C3.19579 5.28951 3.29117 5.25 3.39062 5.25H9.39062V4.875C9.39062 3.97989 9.7462 3.12145 10.3791 2.48851C11.0121 1.85558 11.8705 1.5 12.7656 1.5C13.6607 1.5 14.5192 1.85558 15.1521 2.48851C15.785 3.12145 16.1406 3.97989 16.1406 4.875ZM10.1406 4.875V5.25H15.3906V4.875C15.3906 4.17881 15.1141 3.51113 14.6218 3.01884C14.1295 2.52656 13.4618 2.25 12.7656 2.25C12.0694 2.25 11.4018 2.52656 10.9095 3.01884C10.4172 3.51113 10.1406 4.17881 10.1406 4.875ZM6.05162 6L7.26663 19.3627C7.32593 20.0149 7.62684 20.6213 8.11029 21.063C8.59373 21.5047 9.2248 21.7497 9.87963 21.75H15.6501C16.3052 21.7501 16.9366 21.5052 17.4204 21.0635C17.9042 20.6218 18.2053 20.0151 18.2646 19.3627L19.4804 6H6.05162Z" fill="black" />
@@ -276,6 +304,16 @@ const RecommendationsCard = ({ data }) => {
             </Box>
           </Box>
         </Box>
+        <DeleteModal
+          open={openDeleteModal}
+          onClose={() => setOpenDeleteModal(false)}
+          onDelete={handleDelete}
+          isDeleting={isDeleting}
+          error={error}
+          title="Are you sure you want to delete this recommendation?"
+          description="This action will permanently remove the recommendation from the boss's profile and cannot be undone."
+          deleteButtonText="Delete Recommendation"
+        />
       </CardContent>
     </Card>
   );

@@ -21,8 +21,6 @@ const Dashboard = () => {
     try {
       const Info = localStorage.getItem("info");
       const userId = JSON.parse(Info)?.userId;
-
-      // Fetch all data in parallel
       const [countsRes, pendingRes, recentRes] = await Promise.all([
         axiosInstance.get(`/boss/counts?userId=${userId}`),
         axiosInstance.get(`/recommendation/allPendingRecommendations?userId=${userId}`),
@@ -33,25 +31,24 @@ const Dashboard = () => {
         setCounts(countsRes.data.data);
       }
 
-      // Transform and set pending recommendations (take top 5)
-      if (pendingRes.data.success) {
+
+      if (pendingRes.data?.data?.length > 0) {
         const pendingData = pendingRes.data.data.slice(0, 5).map(rec => ({
           name: rec.bossName,
           company: rec.companyName,
           industry: rec.industry,
-          image: rec.imageUrl || "/assets/boss1.svg", // Fallback image if none provided
+          image: rec.profilePicture || "/assets/boss1.svg",
           id: rec._id,
-          status: "pending",
-          recommendation: rec.recommendation
         }));
         setPendingRecommendations(pendingData);
       }
+
       if (recentRes.data.success) {
         const recentData = recentRes.data.data.slice(0, 5).map(rec => ({
           name: rec.bossName,
           company: rec.companyName,
           industry: rec.industry,
-          image: rec.imageUrl || "/assets/boss2.svg",
+          image: rec.profilePicture,
           id: rec._id,
           status: "approved"
         }));
@@ -103,7 +100,7 @@ const Dashboard = () => {
         fontWeight: "700",
         marginBottom: "24px",
         color: "#1a1a1a",
-        fontFamily:"Urbanist",
+        fontFamily: "Urbanist",
       }}>
         Dashboard
       </h1>
@@ -135,10 +132,12 @@ const Dashboard = () => {
           loading={loading}
         />
         <RecommendationSection
-          title="Recent Recommendations"
+          title="Recent Bosses"
           data={recentRecommendations}
           loading={loading}
+          viewType="recent"
         />
+
       </div>
     </div>
   );

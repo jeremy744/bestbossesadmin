@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { Box, CircularProgress } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { toast } from "react-toastify";
 import BossesTable from "../Components/BossesTable";
 import SearchBar from "../Components/SearchBar";
@@ -33,6 +33,7 @@ export const EmployeesList = () => {
   const [loader, setLoader] = useState(true);
   const [openModal, setOpenModal] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const handleClose = () => {
     setOpenModal(false);
@@ -56,14 +57,38 @@ export const EmployeesList = () => {
     fetchData();
   }, []);
 
-  const handleSearch = (filters) => {
-    const filtered = data.filter(emp => {
-      return (
-        (!filters.employeeName || emp.username.toLowerCase().includes(filters.employeeName.toLowerCase())) &&
-        (!filters.jobTitle || emp.jobTitle.toLowerCase().includes(filters.jobTitle.toLowerCase()))
+  const handleSearch = async (filters) => {
+    const userId = JSON.parse(localStorage.getItem("info"))?.userId;
+    const token = localStorage.getItem("token");
+
+    // Combine employee name + job title into one search string
+    const textQuery = [filters.employeeName, filters.jobTitle]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+
+    // Reset to all data if fields are empty
+    if (!textQuery) {
+      setFilteredData(data);
+      return;
+    }
+
+    try {
+      const response = await axiosInstance.post(
+        `${apiUrl}user/search?userId=${userId}`,
+        { text: textQuery },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
-    });
-    setFilteredData(filtered);
+
+      setFilteredData(response.data.data);
+    } catch (error) {
+      console.error("Employee search failed:", error);
+      setFilteredData([]); // Show "No employees found"
+    }
   };
 
   const handleDeleteRequest = (user) => {
@@ -73,6 +98,7 @@ export const EmployeesList = () => {
 
   const handleDelete = async () => {
     const userId = JSON.parse(localStorage.getItem("info"))?.userId;
+    setDeleteLoading(true);
     try {
       await axiosInstance.delete(`${apiUrl}user/deleteUser/${deleteId}?userId=${userId}`);
       toast.success("Deleted Successfully");
@@ -80,11 +106,20 @@ export const EmployeesList = () => {
     } catch (err) {
       toast.error("Delete Failed");
     } finally {
+      setDeleteLoading(false);
       setOpenModal(false);
     }
   };
 
-  if (loader) return <PageContainer><Box display="flex" justifyContent="center"><CircularProgress /></Box></PageContainer>;
+  if (loader) {
+    return (
+      <PageContainer>
+        <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
+          <CircularProgress color="inherit" sx={{ color: "#12188A" }} />
+        </Box>
+      </PageContainer>
+    );
+  }
 
   return (
     <PageContainer>
@@ -97,23 +132,32 @@ export const EmployeesList = () => {
         onSearch={handleSearch}
         buttonText="Search"
       />
-      <BossesTable
-        data={pageData}
-        columns={columns}
-        onActionClick={handleDeleteRequest}
-        actionLabel="Delete"
-        showAvatar={false}
-      />
-      <Box display="flex" justifyContent="flex-end" mt={2}>
-        <Pagination data={filteredData} setPageData={setPageData} itemsPerPage={10} />
-      </Box>
+      {data.length === 0 && filteredData.length === 0 ? (
+        <Box display="flex" justifyContent="center" alignItems="center" height="200px">
+          <Typography style={{ color: '#64748B', fontSize: '14px' }}>No employees found</Typography>
+        </Box>
+      ) : (
+        <>
+          <BossesTable
+            data={pageData}
+            columns={columns}
+            onActionClick={handleDeleteRequest}
+            actionLabel="Delete"
+            showAvatar={false}
+          />
+          <Box display="flex" justifyContent="flex-end" mt={2}>
+            <Pagination data={filteredData} setPageData={setPageData} itemsPerPage={10} />
+          </Box>
+        </>
+      )}
       <DeleteModal
         open={openModal}
         onClose={handleClose}
         onDelete={handleDelete}
         title="Are You Sure You Want to Remove This Employee?"
-        description="This will permanently remove the employee from the platform and delete any recommendations they’ve submitted. This action cannot be undone."
-        deleteButtonText="Delete Recommendation"
+        description="This will permanently remove the employee from the platform and delete any recommendations they've submitted. This action cannot be undone."
+        deleteButtonText="Delete Employee"
+        isDeleting={deleteLoading}
       />
     </PageContainer>
   );

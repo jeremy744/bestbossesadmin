@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { Box, CircularProgress, MenuItem } from "@mui/material";
+import { Box, CircularProgress, MenuItem, Typography } from "@mui/material";
 import BossesTable from "../Components/BossesTable";
 import SearchBar from "../Components/SearchBar";
 import Pagination from "../Components/Pagination";
 import BossDetailsModal from "../Components/SideModal";
 import { GetAllData } from "../NetworkCalls/Products/ServerReq";
+import { apiUrl, axiosInstance } from "../axios/index";
 
 const PageContainer = styled.div`
   padding: 24px;
@@ -53,27 +54,81 @@ export const BossesList = () => {
       setData(transformed);
       setFilteredData(transformed);
       setLoader(false);
+  
+      // ✅ Open modal if bossId is present in URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const bossId = urlParams.get("bossId");
+      if (bossId) {
+        const selected = transformed.find(b => b._id === bossId);
+        if (selected) {
+          setSelectedBoss(selected);
+          setIsModalOpen(true);
+        }
+      }
     };
     fetchData();
   }, []);
+  
 
-  const handleSearch = (filters) => {
-    const filtered = data.filter(boss => {
-      return (
-        (!filters.bossName || boss.bossName.toLowerCase().includes(filters.bossName.toLowerCase())) &&
-        (!filters.company || boss.companyName.toLowerCase().includes(filters.company.toLowerCase())) &&
-        (!filters.industry || boss.industry === filters.industry)
+  const handleSearch = async (filters) => {
+    const userId = JSON.parse(localStorage.getItem("info"))?.userId;
+    const token = localStorage.getItem("token");
+  
+    // Combine search fields into one text string
+    const textQuery = [filters.bossName, filters.company, filters.industry]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+  
+    // If all fields are empty, reset to original full data
+    if (!textQuery) {
+      setFilteredData(data);
+      return;
+    }
+  
+    try {
+      const response = await axiosInstance.post(
+        `${apiUrl}boss/searchAllBosses?userId=${userId}`,
+        { text: textQuery },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
-    });
-    setFilteredData(filtered);
+  
+      const result = response.data.data;
+  
+      const transformed = result.map(boss => ({
+        ...boss,
+        profilePicture: boss.profilePicture || "/assets/boss1.svg",
+      }));
+  
+      setFilteredData(transformed);
+    } catch (error) {
+      console.error("Boss search failed:", error);
+      setFilteredData([]); // Show "No bosses found"
+    }
   };
+  
+  
+
+
 
   const handleViewDetails = (boss) => {
     setSelectedBoss(boss);
     setIsModalOpen(true);
   };
 
-  if (loader) return <PageContainer><Box display="flex" justifyContent="center"><CircularProgress /></Box></PageContainer>;
+  if (loader) {
+      return (
+        <PageContainer>
+          <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
+            <CircularProgress color="inherit" sx={{ color: "#12188A" }} />
+          </Box>
+        </PageContainer>
+      );
+    }
 
   return (
     <PageContainer>
@@ -94,25 +149,39 @@ export const BossesList = () => {
                 <MenuItem key="Manufacturing" value="Manufacturing">Manufacturing</MenuItem>
               ]
             }
-          }          
+          }
         ]}
         onSearch={handleSearch}
         buttonText="Search"
       />
-      <BossesTable
-        data={pageData}
-        columns={columns}
-        onActionClick={handleViewDetails}
-        actionLabel="View Details"
-        showAvatar
-        avatarField="profilePicture"
-        nameField="bossName"
-      />
-      <Box display="flex" justifyContent="center" mt={2}>
-        <Pagination data={filteredData} setPageData={setPageData} itemsPerPage={10} />
-      </Box>
+      {data.length === 0 && filteredData.length === 0 ? (
+        <Box display="flex" justifyContent="center" alignItems="center" height="200px">
+          <Typography style={{ color: '#64748B', fontSize: '14px' }}>No bosses found</Typography>
+        </Box>
+      ) : (
+        <>
+          <BossesTable
+            data={pageData}
+            columns={columns}
+            onActionClick={handleViewDetails}
+            actionLabel="View Details"
+            showAvatar
+            avatarField="profilePicture"
+            nameField="bossName"
+          />
+          <Box display="flex" justifyContent="flex-end" mt={2}>
+            <Pagination data={filteredData} setPageData={setPageData} itemsPerPage={10} />
+          </Box>
+        </>
+      )}
       {selectedBoss && (
-        <BossDetailsModal open={isModalOpen} onClose={() => setIsModalOpen(false)} bossDetails={selectedBoss} />
+        <BossDetailsModal
+          open={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          bossDetails={selectedBoss}
+          viewType="boss-list"
+        />
+
       )}
     </PageContainer>
   );

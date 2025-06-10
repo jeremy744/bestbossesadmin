@@ -11,32 +11,33 @@ const Recommendations = () => {
     const [recommendations, setRecommendations] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchRecommendations = async () => {
-            try {
-                console.log('Fetching recommendations for bossId:', bossId);
-                const response = await GetSingleData(`recommendation/bossRecommendation/${bossId}`);
-                console.log('API Response:', response);
+    const fetchRecommendations = async () => {
+        setLoading(true);
+        try {
+            console.log('Fetching recommendations for bossId:', bossId);
+            const response = await GetSingleData(`recommendation/bossRecommendation/${bossId}`);
+            console.log('API Response:', response);
 
-                // Check if response is an array
-                if (Array.isArray(response)) {
-                    setRecommendations(response);
-                    console.log('Set recommendations:', response);
-                } else if (response?.data) {
-                    // Fallback for response.data structure
-                    setRecommendations(response.data);
-                    console.log('Set recommendations:', response.data);
-                } else {
-                    console.log('No valid data in response');
-                    setRecommendations([]);
-                }
-                setLoading(false);
-            } catch (error) {
-                console.error('Error fetching recommendations:', error);
-                setLoading(false);
+            // Check if response is an array
+            if (Array.isArray(response)) {
+                setRecommendations(response);
+                console.log('Set recommendations:', response);
+            } else if (response?.data) {
+                // Fallback for response.data structure
+                setRecommendations(response.data);
+                console.log('Set recommendations:', response.data);
+            } else {
+                console.log('No valid data in response');
+                setRecommendations([]);
             }
-        };
+        } catch (error) {
+            console.error('Error fetching recommendations:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         if (bossId) {
             fetchRecommendations();
         }
@@ -82,7 +83,11 @@ const Recommendations = () => {
                     </Box>
                 ) : recommendations.length > 0 ? (
                     recommendations.map((recommendation) => (
-                        <RecommendationsCard key={recommendation._id} data={recommendation} />
+                        <RecommendationsCard 
+                            key={recommendation._id} 
+                            data={recommendation} 
+                            reloadData={fetchRecommendations}
+                        />
                     ))
                 ) : (
                     <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">

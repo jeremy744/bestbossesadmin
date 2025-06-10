@@ -93,8 +93,12 @@ const SearchBar = ({
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFilters({ ...filters, [name]: value });
+    const updatedFilters = { ...filters, [name]: value };
+
+    setFilters(updatedFilters);
+    onSearch(updatedFilters); 
   };
+
 
   const handleSearch = () => {
     onSearch(filters);
@@ -106,7 +110,7 @@ const SearchBar = ({
         const isSelect = field.props?.select;
         const fieldValue = filters[field.name];
         const showPlaceholder = isSelect && (!fieldValue || fieldValue === "");
-        
+
         return (
           <StyledTextField
             key={field.name}

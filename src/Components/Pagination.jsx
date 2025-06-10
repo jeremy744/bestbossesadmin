@@ -16,8 +16,8 @@ const PageNumber = styled.button`
   height: 32px;
   border-radius: 8px;
   border: 1px solid #12188a;
-  background-color: ${(props) => (props.active ? "#12188a" : "transparent")};
-  color: ${(props) => (props.active ? "#fff" : "#12188a")};
+  background-color: ${(props) => (props.active ? "transparent" : "transparent")};
+  color: ${(props) => (props.active ? "#12188a" : "#12188a")};
   cursor: pointer;
   font-family: "Urbanist";
   font-size: 14px;

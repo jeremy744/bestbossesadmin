@@ -1,7 +1,7 @@
 import { Button, CircularProgress } from "@mui/material";
 import plus from "../Assets/tabler_plus.svg";
 
-const ButtonComponent = ({ loader, name, onClick, dashboard, styles }) => {
+const ButtonComponent = ({ loader, name, onClick, dashboard, styles, loaderColor }) => {
   return (
     <>
       <Button
@@ -13,7 +13,7 @@ const ButtonComponent = ({ loader, name, onClick, dashboard, styles }) => {
           fontFamily:"Urbanist",
 
           padding: "10px 40px",
-          margin: "20px auto",
+          margin: "7px auto",
           backgroundColor: "#12188A",
           borderRadius: "52px",
           textTransform: "capitalize",
@@ -29,7 +29,7 @@ const ButtonComponent = ({ loader, name, onClick, dashboard, styles }) => {
         disabled={loader}
         onClick={onClick}
       >
-        {loader ? <CircularProgress size={23} color="primary" /> : name}
+        {loader ? <CircularProgress size={23} color="primary" sx={{ color: loaderColor || styles?.color || '#fff' }} /> : name}
       </Button>
     </>
   );

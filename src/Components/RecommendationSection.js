@@ -1,12 +1,13 @@
 import React from "react";
 import RecommendationCard from "./RecommendationCard";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import CircularProgress from "@mui/material/CircularProgress";
-const RecommendationSection = ({ title, data, loading }) => {
-  const viewAllPath = title === "Pending Recommendations" 
-    ? "/dashboard/pending_requests" 
-    : "/dashboard/bosses_list";
+import { Hand } from "lucide-react";
+const RecommendationSection = ({ title, data, loading, viewType }) => {
 
+  const viewAllPath = title === "Pending Recommendations"
+    ? "/pending_requests"
+    : "/bosses";
   return (
     <div style={{
       backgroundColor: "#fff",
@@ -20,16 +21,16 @@ const RecommendationSection = ({ title, data, loading }) => {
         alignItems: "center",
         marginBottom: "16px"
       }}>
-        <h2 style={{ 
-          fontSize: "20px", 
-          fontWeight: "600", 
+        <h2 style={{
+          fontSize: "20px",
+          fontWeight: "600",
           margin: 0,
-          fontFamily:"Urbanist"
+          fontFamily: "Urbanist"
         }}>{title}</h2>
-        <Link 
+        <Link
           to={viewAllPath}
-          style={{ 
-            color: "#000000", 
+          style={{
+            color: "#000000",
             textDecoration: "underline",
             fontSize: "14px",
             fontWeight: "500",
@@ -41,22 +42,23 @@ const RecommendationSection = ({ title, data, loading }) => {
       </div>
 
       {loading ? (
-        <div style={{ 
-          display: "flex", 
-          justifyContent: "center", 
-          padding: "32px" 
+        <div style={{
+          display: "flex",
+          justifyContent: "center",
+          padding: "32px"
         }}>
-          <CircularProgress size={32} />
+          <CircularProgress size={32} color="inherit" sx={{ color: "#12188A" }} />
         </div>
       ) : data.length > 0 ? (
         <div style={{ display: "flex", flexDirection: "column" }}>
           {data.map((item, index) => (
-            <RecommendationCard key={index} {...item} />
+            <RecommendationCard key={index} {...item} viewType={viewType} />
           ))}
+
         </div>
       ) : (
-        <p style={{ 
-          textAlign: "center", 
+        <p style={{
+          textAlign: "center",
           color: "#64748b",
           padding: "32px"
         }}>
