@@ -1,6 +1,5 @@
 // import {
 //   EmailAuthProvider,
-//   getAuth,
 //   reauthenticateWithCredential,
 //   signInWithEmailAndPassword,
 //   updatePassword,
