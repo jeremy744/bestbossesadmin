@@ -174,7 +174,13 @@ const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
                 color: '#1a1a1a',
                 mb: 0.5,
                 fontSize: { xs: '13px', sm: '14px' },
-                fontFamily: 'Urbanist'
+                fontFamily: 'Urbanist',
+                wordWrap: 'break-word',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
               }}
             >
               Most Outstanding Aspect Of This Boss's Leadership
@@ -185,7 +191,13 @@ const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
                 color: '#666666',
                 lineHeight: 1.5,
                 fontSize: { xs: '13px', sm: '14px' },
-                fontFamily: 'Urbanist'
+                fontFamily: 'Urbanist',
+                wordWrap: 'break-word',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
               }}
             >
               {data.recommendation.q1}
@@ -200,7 +212,13 @@ const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
                 color: '#1a1a1a',
                 mb: 0.5,
                 fontSize: { xs: '13px', sm: '14px' },
-                fontFamily: 'Urbanist'
+                fontFamily: 'Urbanist',
+                wordWrap: 'break-word',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
               }}
             >
               What Makes This Boss Exceptional
@@ -211,7 +229,13 @@ const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
                 color: '#666666',
                 lineHeight: 1.5,
                 fontSize: { xs: '13px', sm: '14px' },
-                fontFamily: 'Urbanist'
+                fontFamily: 'Urbanist',
+                wordWrap: 'break-word',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
               }}
             >
               {data.recommendation.q2}
@@ -226,7 +250,13 @@ const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
                 color: '#1a1a1a',
                 mb: 0.5,
                 fontSize: { xs: '13px', sm: '14px' },
-                fontFamily: 'Urbanist'
+                fontFamily: 'Urbanist',
+                wordWrap: 'break-word',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
               }}
             >
               Top 3 Strengths

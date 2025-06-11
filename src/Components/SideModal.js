@@ -248,7 +248,7 @@ const BossDetailsModal = ({
       const bossId = bossDetails._id;
       const info = JSON.parse(localStorage.getItem("info"));
       await axios.delete(
-        `http://localhost:5000/boss/deleteBoss/${bossId}?userId=${info.userId}`,
+        `https://bossess-backend-e593ba220e57.herokuapp.com/boss/deleteBoss/${bossId}?userId=${info.userId}`,
         { headers: { Authorization: `Bearer ${info.token}` } }
       );
       toast.success("Boss deleted successfully");
@@ -275,7 +275,7 @@ const BossDetailsModal = ({
           href={bossDetails?.userProfileUrl || bossDetails?.profileUrl}
           target="_blank"
           rel="noopener noreferrer"
-          style={{  display: 'inline-flex' }}
+          style={{ display: 'inline-flex' }}
         >
           <LinkedInIcon sx={{ fontSize: 16 }} />
           LinkedIn
@@ -326,9 +326,27 @@ const BossDetailsModal = ({
   const renderWords = () => (
     <ContentSection>
       <SectionTitle>Boss's Own Words</SectionTitle>
-      <ContentItem><ItemTitle>Core Beliefs</ItemTitle><ItemText>Lorem ipsum dolor sit amet...</ItemText></ContentItem>
-      <ContentItem><ItemTitle>Help Team Members Grow</ItemTitle><ItemText>Lorem ipsum dolor sit amet...</ItemText></ContentItem>
-      <ContentItem><ItemTitle>Anecdote</ItemTitle><ItemText>Lorem ipsum dolor sit amet...</ItemText></ContentItem>
+      {bossDetails.coreBeliefs && (
+        <ContentItem>
+          <ItemTitle>Core Beliefs</ItemTitle>
+          <ItemText>{bossDetails.coreBeliefs}</ItemText>
+        </ContentItem>
+      )}
+      {bossDetails.teamGrowth && (
+        <ContentItem>
+          <ItemTitle>Help Team Members Grow</ItemTitle>
+          <ItemText>{bossDetails.teamGrowth}</ItemText>
+        </ContentItem>
+      )}
+      {bossDetails.anecdote && (
+        <ContentItem>
+          <ItemTitle>Anecdote</ItemTitle>
+          <ItemText>{bossDetails.anecdote}</ItemText>
+        </ContentItem>
+      )}
+      {!bossDetails.coreBeliefs && !bossDetails.teamGrowth && !bossDetails.anecdote && (
+        <ItemText>No words available from this boss yet.</ItemText>
+      )}
     </ContentSection>
   );
 
