@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&display=swap");
 
 * {
   box-sizing: border-box;
@@ -26,6 +27,11 @@
   --font-size-2xl: clamp(18px, 3.5vw, 20px);
   --font-size-3xl: clamp(20px, 4vw, 24px);
 
+  /* Font Family Variables */
+  --font-urbanist: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-clash-display: "Clash Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-poppins: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
   --primary-color: #12188a;
   --primary-light: #edeeff;
   --text-primary: #1a1a1a;
@@ -38,6 +44,120 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Font Utility Classes */
+.font-urbanist {
+  font-family: var(--font-urbanist) !important;
+}
+
+.font-clash-display {
+  font-family: var(--font-clash-display) !important;
+}
+
+.font-poppins {
+  font-family: var(--font-poppins) !important;
+}
+
+/* Typography Utility Classes */
+.text-xs {
+  font-size: var(--font-size-xs);
+}
+
+.text-sm {
+  font-size: var(--font-size-sm);
+}
+
+.text-base {
+  font-size: var(--font-size-base);
+}
+
+.text-lg {
+  font-size: var(--font-size-lg);
+}
+
+.text-xl {
+  font-size: var(--font-size-xl);
+}
+
+.text-2xl {
+  font-size: var(--font-size-2xl);
+}
+
+.text-3xl {
+  font-size: var(--font-size-3xl);
+}
+
+/* Font Weight Classes */
+.font-light {
+  font-weight: 300;
+}
+
+.font-normal {
+  font-weight: 400;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.font-extrabold {
+  font-weight: 800;
+}
+
+.font-black {
+  font-weight: 900;
+}
+
+/* Headings with Clash Display */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-clash-display);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+h1 {
+  font-size: clamp(24px, 5vw, 32px);
+  /* font-weight: 700; */
+}
+
+h2 {
+  font-size: clamp(20px, 4vw, 28px);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: clamp(18px, 3.5vw, 24px);
+  font-weight: 600;
+}
+
+h4 {
+  font-size: clamp(16px, 3vw, 20px);
+  font-weight: 500;
+}
+
+h5 {
+  font-size: clamp(14px, 2.5vw, 18px);
+  font-weight: 500;
+}
+
+h6 {
+  font-size: clamp(12px, 2vw, 16px);
+  font-weight: 500;
+}
+
+/* Body text with Urbanist */
+p, span, div, a, button, input, textarea, label {
+  font-family: var(--font-urbanist);
 }
 
 /* Responsive Utilities */
@@ -181,8 +301,9 @@
 */
 
 .heading {
-  font-family: var(--font);
+  font-family: var(--font-clash-display);
   font-size: 2rem;
+  font-weight: 600;
 }
 
 .selectedLink
@@ -200,6 +321,7 @@
 .links {
   text-decoration: none;
   color: #333;
+  font-family: var(--font-urbanist);
 }
 
 .item {
@@ -213,7 +335,7 @@
 }
 
 .list-item {
-  font-family: var(--font);
+  font-family: var(--font-urbanist);
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.5;
@@ -242,7 +364,7 @@
   justify-content: center;
   align-items: center;
   color: #fff;
-  font-family: var(--font);
+  font-family: var(--font-clash-display);
   font-style: italic;
   position: relative;
 }
@@ -252,6 +374,8 @@
   padding: 4.5rem;
   font-size: 2.5rem;
   margin: 0;
+  font-family: var(--font-clash-display);
+  font-weight: 700;
 }
 .textfields_div {
   margin-top: 10px;
@@ -289,9 +413,10 @@
 }
 
 .login-text {
-  font-family: var(--font);
+  font-family: var(--font-clash-display);
   font-size: 2rem;
   padding: 1.2rem 0;
+  font-weight: 600;
 }
 
 .field {
@@ -299,10 +424,11 @@
   display: block;
   padding: 1.2rem 0;
   font-size: 0.8rem;
+  font-family: var(--font-urbanist);
 }
 
 .field::placeholder {
-  font-family: var(--font);
+  font-family: var(--font-urbanist);
   font-size: 1.1rem;
 }
 
@@ -312,7 +438,7 @@
 }
 
 .forgot {
-  font-family: var(--font);
+  font-family: var(--font-urbanist);
   font-size: 0.9rem;
   color: #890008;
   text-align: right;
@@ -323,7 +449,7 @@
 .login-submit {
   background-color: #890008;
   color: #fff;
-  font-family: var(--font);
+  font-family: var(--font-urbanist);
   padding: 1rem;
   margin: 2rem auto;
   display: block;
@@ -337,22 +463,26 @@
 .label {
   color: #999;
   margin-right: 10px;
+  font-family: var(--font-urbanist);
 }
 .refundcontainer .MuiTypography-body1 {
   padding: 15px 0px;
+  font-family: var(--font-urbanist);
 }
 .refundcontainer {
   padding: 25px 30px;
 }
 .refundcontainer1 .MuiTypography-body1 {
   color: #585757;
+  font-family: var(--font-urbanist);
 }
 /* A7A7A7 */
 .refundcontainer2 .MuiTypography-body1 {
   font-weight: 600 !important;
+  font-family: var(--font-urbanist);
 }
 body {
-  font-family: "Roboto";
+  font-family: var(--font-urbanist);
 }
 .MuiPaper-elevation1 {
   box-shadow: none !important;
@@ -439,4 +569,5 @@ body {
 .upload-label {
   color: #004889;
   cursor: pointer;
+  font-family: var(--font-urbanist);
 }

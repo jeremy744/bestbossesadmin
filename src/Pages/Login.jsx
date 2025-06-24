@@ -98,16 +98,16 @@ const Login = () => {
             }}
           >
             <h1
-              style={{
-                fontWeight: "bold",
-              }}
+            style={{fontFamily: "Urbanist"}}
             >
               Admin Panel
             </h1>
             <h3
               style={{
-                fontWeight: "100",
+                fontFamily: "Urbanist",
                 color: "#181C23",
+                fontWeight: "500",
+                fontSize: "18px",
               }}
             >
               Login in with your credentials

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import BossesTable from "../Components/BossesTable";
 import Pagination from "../Components/Pagination";
@@ -53,6 +54,10 @@ const PendingRequests = () => {
   const [approveLoading, setApproveLoading] = useState(false);
   const [rejectLoading, setRejectLoading] = useState(false);
 
+  // URL parameters handling
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
   const renderNameWithIcon = (name, profileUrl) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
       {name}
@@ -85,6 +90,8 @@ const PendingRequests = () => {
       console.log("Rejection Success:", response.data);
       setOpenSideModal(false);
       setConfirmRejectModalOpen(false);
+      // Remove the recommendation ID from URL and refresh data
+      setSearchParams({});
       window.location.reload();
     } catch (error) {
       console.error("Rejection Failed:", error);
@@ -93,16 +100,43 @@ const PendingRequests = () => {
     }
   };
 
+  // Handle URL parameter for specific recommendation
+  const handleRecommendationFromURL = (recommendationId, fetchedData) => {
+    if (recommendationId && fetchedData.length > 0) {
+      const targetRecommendation = fetchedData.find(item => item._id === recommendationId);
+      if (targetRecommendation) {
+        setSelectedBoss(targetRecommendation);
+        setOpenSideModal(true);
+      } else {
+        console.warn(`Recommendation with ID ${recommendationId} not found`);
+        // Remove invalid ID from URL
+        setSearchParams({});
+      }
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
-      const userId = JSON.parse(localStorage.getItem("info"))?.userId;
-      const response = await GetAllData(`recommendation/allPendingRecommendations?userId=${userId}`);
-      setData(response);
-      setFilteredData(response);
-      setLoader(false);
+      try {
+        const userId = JSON.parse(localStorage.getItem("info"))?.userId;
+        const response = await GetAllData(`recommendation/allPendingRecommendations?userId=${userId}`);
+        setData(response);
+        setFilteredData(response);
+        
+        // Check for recommendation ID in URL
+        const recommendationId = searchParams.get('recommendationId');
+        if (recommendationId) {
+          handleRecommendationFromURL(recommendationId, response);
+        }
+        
+        setLoader(false);
+      } catch (error) {
+        console.error("Error fetching pending recommendations:", error);
+        setLoader(false);
+      }
     };
     fetchData();
-  }, []);
+  }, [searchParams]);
 
   const handleApprove = async (item) => {
     try {
@@ -117,6 +151,8 @@ const PendingRequests = () => {
       console.log("Approval Success:", response.data);
       setOpenApprove(false);
       setOpenSideModal(false);
+      // Remove the recommendation ID from URL and refresh data
+      setSearchParams({});
       window.location.reload();
     } catch (error) {
       console.error("Approval Failed:", error);
@@ -134,8 +170,16 @@ const PendingRequests = () => {
   const handleViewDetails = (item) => {
     setSelectedBoss(item);
     setOpenSideModal(true);
+    // Update URL with recommendation ID
+    setSearchParams({ recommendationId: item._id });
   };
 
+  const handleCloseSideModal = () => {
+    setOpenSideModal(false);
+    setSelectedBoss(null);
+    // Remove recommendation ID from URL
+    setSearchParams({});
+  };
 
   if (loader) {
     return (
@@ -147,14 +191,13 @@ const PendingRequests = () => {
     );
   }
 
-
   return (
     <PageContainer>
       <Title>Pending Requests</Title>
 
       {data.length === 0 ? (
         <Box display="flex" justifyContent="center" alignItems="center" height="200px">
-          <Typography style={{ color: '#64748B', fontSize: '14px' }}>No Pending Recomendations</Typography>
+          <Typography style={{ color: '#64748B', fontSize: '14px' }}>No Pending Recommendations</Typography>
         </Box>
       ) : (
         <>
@@ -177,26 +220,24 @@ const PendingRequests = () => {
         onDelete={handleDelete}
         isDeleting={deleteLoading}
       />
+      
       {selectedBoss && (
         <BossDetailsModal
           open={openSideModal}
-          onClose={() => setOpenSideModal(false)}
+          onClose={handleCloseSideModal}
           bossDetails={selectedBoss}
           viewType="pending-request"
           onApprove={() => {
             setBossToApprove(selectedBoss);
             setConfirmApproveModalOpen(true);
           }}
-
           onReject={() => {
             setBossToReject(selectedBoss);
             setConfirmRejectModalOpen(true);
           }}
-
         />
-
-
       )}
+      
       <ConfirmApproveModal
         open={confirmApproveModalOpen}
         onClose={() => setConfirmApproveModalOpen(false)}
