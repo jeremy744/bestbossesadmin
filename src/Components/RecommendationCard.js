@@ -1,14 +1,14 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-const RecommendationCard = ({ name, company, industry, image, id, viewType = "pending" }) => {
+const RecommendationCard = ({ name, company, industry, image, id, viewType = "pending", recommendationId }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
     if (viewType === "recent") {
       navigate(`/bosses?bossId=${id}`);
     } else {
-      navigate(`/recommendations/${id}`);
+      navigate(`/pending_requests?recommendationId=${recommendationId || id}`);
     }
   };
 

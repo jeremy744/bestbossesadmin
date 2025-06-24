@@ -314,9 +314,7 @@ const BossDetailsModal = ({
           <ItemText>{bossDetails.recommendation.q4}</ItemText>
         ) : (
           <StrengthsList>
-            <StrengthItem>Strategic thinking</StrengthItem>
-            <StrengthItem>Clear communication</StrengthItem>
-            <StrengthItem>Emotional intelligence</StrengthItem>
+           -
           </StrengthsList>
         )}
       </ContentItem>

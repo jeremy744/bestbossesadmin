@@ -9,6 +9,7 @@ import ListItem from "@mui/material/ListItem";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import { logout } from "../utils/auth";
 import { routes } from "../Routes/RoutesName";
+import LogoutModal from "./modals/LogoutModal";
 
 const drawerWidth = 240;
 
@@ -177,6 +178,8 @@ export default function Sidebar({ Loading, children }) {
   const location = useLocation();
   const [hoveredItem, setHoveredItem] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Close sidebar on window resize if in mobile view
   React.useEffect(() => {
@@ -206,6 +209,30 @@ export default function Sidebar({ Loading, children }) {
     setIsOpen(!isOpen);
   };
 
+  const handleLogoutClick = () => {
+    setShowLogoutModal(true);
+  };
+
+  const handleLogoutConfirm = async () => {
+    setIsLoggingOut(true);
+    try {
+      // Add a small delay for better UX (optional)
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await logout(navigate);
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      setIsLoggingOut(false);
+      setShowLogoutModal(false);
+    }
+  };
+
+  const handleLogoutCancel = () => {
+    if (!isLoggingOut) {
+      setShowLogoutModal(false);
+    }
+  };
+
   const closeSidebar = () => {
     setIsOpen(false);
   };
@@ -220,7 +247,7 @@ export default function Sidebar({ Loading, children }) {
               <path d="M3 12h18M3 6h18M3 18h18" />
             </svg>
           </MenuButton>
-          <LogoutButton onClick={() => logout(navigate)}>
+          <LogoutButton onClick={handleLogoutClick}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
               <polyline points="16,17 21,12 16,7" />
@@ -281,6 +308,13 @@ export default function Sidebar({ Loading, children }) {
           </MainContent>
         </>
       )}
+
+      <LogoutModal
+        open={showLogoutModal}
+        onClose={handleLogoutCancel}
+        onLogout={handleLogoutConfirm}
+        isLoggingOut={isLoggingOut}
+      />
     </div>
   );
 }
