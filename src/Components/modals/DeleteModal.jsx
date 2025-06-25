@@ -63,7 +63,7 @@ const Title = styled(Typography)`
 
 const Description = styled(Typography)`
   font-size: clamp(14px, 2vw, 16px) !important;
-  color: #666666 !important;
+  color: #181C23 !important;
   margin-bottom: clamp(28px, 4vw, 36px) !important;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif !important;
   line-height: 1.5 !important;
