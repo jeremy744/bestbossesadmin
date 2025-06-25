@@ -272,10 +272,22 @@ const BossDetailsModal = ({
           <TimeStamp>{moment(bossDetails?.createdAt).fromNow()}</TimeStamp>
         </div>
         <LinkedInButton
+          as="a"
           href={bossDetails?.userProfileUrl || bossDetails?.profileUrl}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ display: 'inline-flex' }}
+          onClick={(e) => {
+            // Prevent default only if we need to handle it programmatically
+            if (!bossDetails?.userProfileUrl && !bossDetails?.profileUrl) {
+              e.preventDefault();
+            }
+          }}
+          style={{ 
+            display: 'inline-flex',
+            textDecoration: 'none',
+            cursor: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 'pointer' : 'not-allowed',
+            opacity: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 1 : 0.6
+          }}
         >
           <LinkedInIcon sx={{ fontSize: 16 }} />
           LinkedIn
@@ -358,7 +370,24 @@ const BossDetailsModal = ({
       <ProfileSection>
         <ProfileImage src={bossDetails.profilePicture || bossDetails.userProfilePicture} alt="Boss" />
         <BossName>{bossDetails.bossName}</BossName>
-        <LinkedInButton href={bossDetails.profileUrl || bossDetails.userProfileUrl} target="_blank">
+        <LinkedInButton
+          as="a"
+          href={bossDetails?.profileUrl || bossDetails?.userProfileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => {
+            // Prevent default only if we need to handle it programmatically
+            if (!bossDetails?.userProfileUrl && !bossDetails?.profileUrl) {
+              e.preventDefault();
+            }
+          }}
+          style={{ 
+            display: 'inline-flex',
+            textDecoration: 'none',
+            cursor: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 'pointer' : 'not-allowed',
+            opacity: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 1 : 0.6
+          }}
+        >
           <LinkedInIcon /> LinkedIn <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
             <path d="M9.48143 8.51334C9.40151 8.51318 9.32491 8.48129 9.26848 8.42469C9.21204 8.36809 9.18038 8.29141 9.18044 8.21148L9.18644 3.82127L3.4372 9.5539C3.38055 9.61038 3.30379 9.64205 3.2238 9.64193C3.1438 9.64181 3.06713 9.60993 3.01065 9.55328C2.95417 9.49664 2.9225 9.41987 2.92262 9.33988C2.92273 9.25989 2.95462 9.18322 3.01127 9.12674L8.76052 3.3941L4.3703 3.3874C4.2922 3.38453 4.21827 3.35145 4.16407 3.29515C4.10988 3.23884 4.07965 3.1637 4.07977 3.08555C4.07988 3.0074 4.11032 2.93234 4.16468 2.87619C4.21904 2.82005 4.29307 2.78719 4.37117 2.78455L9.48971 2.79195C9.56964 2.79212 9.64623 2.824 9.70267 2.8806C9.75911 2.9372 9.79077 3.01389 9.7907 3.09381L9.7833 8.21235C9.78313 8.29228 9.75125 8.36887 9.69465 8.42531C9.63805 8.48175 9.56136 8.51341 9.48143 8.51334Z" fill="#181C23" />
           </svg>
@@ -394,7 +423,7 @@ const BossDetailsModal = ({
         isDeleting={deleteLoading}
         deleteButtonText="Delete Boss"
         title="Are You Sure You Want to Delete This Boss?"
-        description="This will permanently remove the boss and all associated recommendations."
+        description="This will permanently remove the boss and all associated recommendations from the platform. This action cannot be undone."
       />
     </SideDrawer>
   );
