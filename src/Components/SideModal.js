@@ -307,17 +307,17 @@ const BossDetailsModal = ({
 
       <ContentItem>
         <ItemTitle>Most Outstanding Aspect Of This Boss's Leadership</ItemTitle>
-        <ItemText>{bossDetails?.recommendation?.q1 || 'Lorem ipsum dolor sit amet consectetur. Sit bibendum pulvinar vitae in in vel orci semper orcu. Faucibus'}</ItemText>
+        <ItemText>{bossDetails?.recommendation?.q1 || '-'}</ItemText>
       </ContentItem>
 
       <ContentItem>
         <ItemTitle>What Makes This Boss Exceptional</ItemTitle>
-        <ItemText>{bossDetails?.recommendation?.q2 || 'Lorem ipsum dolor sit amet consectetur. Sit bibendum pulvinar vitae in in vel orci semper orcu. Faucibus'}</ItemText>
+        <ItemText>{bossDetails?.recommendation?.q2 || '-'}</ItemText>
       </ContentItem>
 
       <ContentItem>
         <ItemTitle>Unique Qualities Or Traits</ItemTitle>
-        <ItemText>{bossDetails?.recommendation?.q3 || 'Lorem ipsum dolor sit amet consectetur. Sit bibendum pulvinar vitae in in vel orci semper orcu. Faucibus'}</ItemText>
+        <ItemText>{bossDetails?.recommendation?.q3 || '-'}</ItemText>
       </ContentItem>
 
       <ContentItem>
