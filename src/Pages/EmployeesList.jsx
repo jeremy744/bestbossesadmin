@@ -81,14 +81,14 @@ export const EmployeesList = () => {
     const userId = JSON.parse(localStorage.getItem("info"))?.userId;
     const token = localStorage.getItem("token");
 
-    // Combine employee name + job title into one search string
-    const textQuery = [filters.employeeName, filters.jobTitle]
-      .filter(Boolean)
-      .join(" ")
-      .trim();
+    // Prepare search parameters
+    const searchParams = {
+      text: filters.employeeName || undefined,
+      jobTitle: filters.jobTitle || undefined
+    };
 
-    // Reset to all data if fields are empty
-    if (!textQuery) {
+    // Reset to all data if all fields are empty
+    if (!searchParams.text && !searchParams.jobTitle) {
       setFilteredData(data);
       return;
     }
@@ -96,7 +96,7 @@ export const EmployeesList = () => {
     try {
       const response = await axiosInstance.post(
         `${apiUrl}user/search?userId=${userId}`,
-        { text: textQuery },
+        searchParams,
         {
           headers: {
             Authorization: `Bearer ${token}`,
