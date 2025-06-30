@@ -99,7 +99,7 @@ const InfoGrid = styled.div`
   grid-template-columns: repeat(3, 1fr);
   padding: 16px;
   gap: 16px;
-  margin: 16px 15px;
+  margin: 16px 15px;  
   background: #fff;
   border-radius: 12px;
   box-shadow: -1.186px 1.186px 7.113px rgba(0, 0, 0, 0.12);
