@@ -168,7 +168,7 @@ const Login = () => {
             </div>
 
             <div>
-              <ButtonComponent loader={loader} name="Login" type="submit" />
+              <ButtonComponent loader={loader} name="Submit" type="submit" />
               <div
                 style={{
                   color: "#E12F2F",

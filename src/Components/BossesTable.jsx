@@ -12,6 +12,7 @@ import {
   Paper,
   useMediaQuery,
   useTheme,
+  Box,
 } from "@mui/material";
 
 const StyledTableContainer = styled(TableContainer)`
@@ -19,15 +20,26 @@ const StyledTableContainer = styled(TableContainer)`
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   overflow: hidden;
-  margin: 24px auto;
-  max-width: 1100px;
+  margin: 0;
   width: 100%;
+  max-width: 100%;
 
   @media (max-width: 768px) {
-    max-width: 100%;
-    margin: 12px auto;
+    margin: 0;
     border-radius: 8px;
   }
+`;
+
+// Add this new styled component for the card container
+const TableCard = styled(Box)`
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 24px;
 `;
 
 const HeaderCell = styled(TableCell)`
@@ -166,6 +178,7 @@ const BossesTable = ({
   };
 
   return (
+    <TableCard>
     <StyledTableContainer component={Paper}>
       <ResponsiveTable>
         <TableHead>
@@ -188,6 +201,7 @@ const BossesTable = ({
         </TableBody>
       </ResponsiveTable>
     </StyledTableContainer>
+    </TableCard>
   );
 };
 

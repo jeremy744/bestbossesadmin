@@ -13,18 +13,21 @@ import ConfirmRejectModal from "../Components/modals/ConfirmRejectModal";
 import ConfirmApproveModal from "../Components/modals/ConfirmApproveModal";
 
 const PageContainer = styled('div')(({ theme }) => ({
-  padding: "16px",
+  padding: "24px",
   backgroundColor: "#f5f6fe",
   minHeight: "100vh",
   marginLeft: "40px",
   width: "calc(100% - 40px)",
   marginTop: "64px",
+  display: "flex",
+  flexDirection: "column",
+  // alignItems: "center",
 
   '@media (max-width: 768px)': {
-    marginRight: "auto",
-    marginLeft: "auto",
+    marginLeft: "0",
     width: "100%",
-    padding: "12px"
+    padding: "16px",
+    marginTop: "56px",
   }
 }));
 
