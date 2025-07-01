@@ -52,7 +52,7 @@ export const EmployeesList = () => {
       {item.profileUrl && (
         <a href={item.profileUrl} target="_blank" rel="noopener noreferrer">
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M5.92962 2.31053H2.2324C1.90555 2.31053 1.59208 2.44037 1.36096 2.67149C1.12984 2.90261 1 3.21608 1 3.54293V9.70496C1 10.0318 1.12984 10.3453 1.36096 10.5764C1.59208 10.8075 1.90555 10.9374 2.2324 10.9374H8.39443C8.72128 10.9374 9.03475 10.8075 9.26587 10.5764C9.49699 10.3453 9.62683 10.0318 9.62683 9.70496V6.00774M5.31342 6.62395L10.8592 1.07812M10.8592 1.07812H7.77823M10.8592 1.07812V4.15914" stroke="#181C23" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M5.92962 2.31053H2.2324C1.90555 2.31053 1.59208 2.44037 1.36096 2.67149C1.12984 2.90261 1 3.21608 1 3.54293V9.70496C1 10.0318 1.12984 10.3453 1.36096 10.5764C1.59208 10.8075 1.90555 10.9374 2.2324 10.9374H8.39443C8.72128 10.9374 9.03475 10.8075 9.26587 10.5764C9.49699 10.3453 9.62683 10.0318 9.62683 9.70496V6.00774M5.31342 6.62395L10.8592 1.07812M10.8592 1.07812H7.77823M10.8592 1.07812V4.15914" stroke="#181C23" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </a>
       )}
@@ -159,13 +159,15 @@ export const EmployeesList = () => {
         </Box>
       ) : (
         <>
-          <BossesTable
-            data={pageData}
-            columns={columns}
-            onActionClick={handleDeleteRequest}
-            actionLabel="Delete"
-            showAvatar={false}
-          />
+          <div style={{ marginTop: "24px" }}>
+            <BossesTable
+              data={pageData}
+              columns={columns}
+              onActionClick={handleDeleteRequest}
+              actionLabel="Delete"
+              showAvatar={false}
+            />
+          </div>
           <Box display="flex" justifyContent="flex-end" mt={2}>
             <Pagination data={filteredData} setPageData={setPageData} itemsPerPage={10} />
           </Box>

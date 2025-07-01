@@ -61,7 +61,7 @@ export const BossesList = () => {
       setData(transformed);
       setFilteredData(transformed);
       setLoader(false);
-  
+
       // ✅ Open modal if bossId is present in URL
       const urlParams = new URLSearchParams(window.location.search);
       const bossId = urlParams.get("bossId");
@@ -75,24 +75,24 @@ export const BossesList = () => {
     };
     fetchData();
   }, []);
-  
+
 
   const handleSearch = async (filters) => {
     const userId = JSON.parse(localStorage.getItem("info"))?.userId;
     const token = localStorage.getItem("token");
-  
+
     // Combine search fields into one text string
     const textQuery = [filters.bossName, filters.company, filters.industry]
       .filter(Boolean)
       .join(" ")
       .trim();
-  
+
     // If all fields are empty, reset to original full data
     if (!textQuery) {
       setFilteredData(data);
       return;
     }
-  
+
     try {
       const response = await axiosInstance.post(
         `${apiUrl}boss/searchAllBosses?userId=${userId}`,
@@ -103,22 +103,22 @@ export const BossesList = () => {
           },
         }
       );
-  
+
       const result = response.data.data;
-  
+
       const transformed = result.map(boss => ({
         ...boss,
         profilePicture: boss.profilePicture || "/assets/boss1.svg",
       }));
-  
+
       setFilteredData(transformed);
     } catch (error) {
       console.error("Boss search failed:", error);
       setFilteredData([]); // Show "No bosses found"
     }
   };
-  
-  
+
+
 
 
 
@@ -128,14 +128,14 @@ export const BossesList = () => {
   };
 
   if (loader) {
-      return (
-        <PageContainer>
-          <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
-            <CircularProgress color="inherit" sx={{ color: "#12188A" }} />
-          </Box>
-        </PageContainer>
-      );
-    }
+    return (
+      <PageContainer>
+        <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
+          <CircularProgress color="inherit" sx={{ color: "#12188A" }} />
+        </Box>
+      </PageContainer>
+    );
+  }
 
   return (
     <PageContainer>
@@ -167,15 +167,17 @@ export const BossesList = () => {
         </Box>
       ) : (
         <>
-          <BossesTable
-            data={pageData}
-            columns={columns}
-            onActionClick={handleViewDetails}
-            actionLabel="View Details"
-            showAvatar
-            avatarField="profilePicture"
-            nameField="bossName"
-          />
+          <div style={{ marginTop: "24px" }}>
+            <BossesTable
+              data={pageData}
+              columns={columns}
+              onActionClick={handleViewDetails}
+              actionLabel="View Details"
+              showAvatar
+              avatarField="profilePicture"
+              nameField="bossName"
+            />
+          </div>
           <Box display="flex" justifyContent="flex-end" mt={2}>
             <Pagination data={filteredData} setPageData={setPageData} itemsPerPage={10} />
           </Box>

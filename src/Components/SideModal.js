@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 import axios from 'axios';
 import moment from 'moment';
 import { Box } from 'lucide-react';
+import { margin } from 'polished';
 
 const SideDrawer = styled(Dialog)`
   .MuiDialog-paper {
@@ -98,10 +99,11 @@ const InfoGrid = styled.div`
   grid-template-columns: repeat(3, 1fr);
   padding: 16px;
   gap: 16px;
-  margin: 16px 24px;
+  margin: 16px 15px;  
   background: #fff;
   border-radius: 12px;
   box-shadow: -1.186px 1.186px 7.113px rgba(0, 0, 0, 0.12);
+  border: 1px solid #E0E0E0;
 `;
 
 const InfoItem = styled.div``;
@@ -133,6 +135,7 @@ const ContentSection = styled.div`
   margin: 0 16px;
   box-shadow: 0px 0px 0px 1px rgba(0, 0, 0, 0.05), 0px 4px 8px rgba(0, 0, 0, 0.04);
   font-family: 'Urbanist', sans-serif;
+  border: 1px solid #E0E0E0;
 `;
 
 

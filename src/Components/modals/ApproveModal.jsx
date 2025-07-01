@@ -60,12 +60,22 @@ const ApproveModal = ({
           <>
             <Typography
               variant="h5"
-              sx={{ fontSize: '20px', fontWeight: 600, mb: 2 }}
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600,
+                mb: 2,
+                textAlign: 'center'  // Add this line
+              }}
             >
               {title}
             </Typography>
             <Typography
-              sx={{ fontSize: '14px', color: '#666', lineHeight: '22px' }}
+              sx={{
+                fontSize: '14px',
+                color: '#666',
+                lineHeight: '22px',
+                textAlign: 'center'  // Add this line
+              }}
             >
               {description}
             </Typography>
