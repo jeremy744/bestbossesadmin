@@ -24,13 +24,15 @@ const RecommendationSection = ({ title, data, loading, viewType }) => {
         alignItems: "center",
         marginBottom: "clamp(12px, 2vw, 16px)",
         gap: "8px",
-        flexWrap: "wrap"
+        flexWrap: "wrap",
+        borderBottom: "1px solid #A1A1A1",
+        paddingBottom: "clamp(12px, 2vw, 16px)",
       }}>
         <h2 style={{
           fontSize: "clamp(16px, 2.5vw, 20px)",
           fontWeight: "600",
           margin: 0,
-          fontFamily: "Urbanist"
+          fontFamily: "Urbanist",
         }}>{title}</h2>
         <Link
           to={viewAllPath}

@@ -19,7 +19,7 @@ const RecommendationCard = ({ name, company, industry, image, id, viewType = "pe
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
-      padding: "clamp(8px, 2vw, 12px)",
+      padding: "clamp(6px, 1.5vw, 10px)", // Reduced padding for tighter spacing
       backgroundColor: "#ffffff",
       borderRadius: "8px",
       gap: "clamp(8px, 2vw, 12px)",
@@ -54,21 +54,24 @@ const RecommendationCard = ({ name, company, industry, image, id, viewType = "pe
             fontSize: "clamp(13px, 2vw, 14px)",
             whiteSpace: "nowrap",
             overflow: "hidden",
-            textOverflow: "ellipsis"
+            textOverflow: "ellipsis",
+            lineHeight: "1.3" // Tighter line height
           }}>{name}</div>
           <div style={{ 
             fontSize: "clamp(12px, 1.8vw, 13px)", 
             color: "#555",
             whiteSpace: "nowrap",
             overflow: "hidden",
-            textOverflow: "ellipsis"
+            textOverflow: "ellipsis",
+            lineHeight: "1.3" // Tighter line height
           }}>{company}</div>
           <div style={{ 
             fontSize: "clamp(11px, 1.6vw, 12px)", 
             color: "#999",
             whiteSpace: "nowrap",
             overflow: "hidden",
-            textOverflow: "ellipsis"
+            textOverflow: "ellipsis",
+            lineHeight: "1.3" // Tighter line height
           }}>{industry}</div>
         </div>
       </div>

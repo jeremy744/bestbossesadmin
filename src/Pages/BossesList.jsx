@@ -39,6 +39,8 @@ export const BossesList = () => {
   const [loader, setLoader] = useState(true);
   const [selectedBoss, setSelectedBoss] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [industryOptions, setIndustryOptions] = useState([]);
+  const [industryLoading, setIndustryLoading] = useState(true);
 
   const columns = [
     { key: "bossName", label: "Boss Name" },
@@ -47,6 +49,38 @@ export const BossesList = () => {
     { key: "industry", label: "Industry" },
     { key: "action", label: "Recommendation" }
   ];
+
+  // Fetch industry options from API
+  useEffect(() => {
+    const fetchIndustryOptions = async () => {
+      try {
+        setIndustryLoading(true);
+        const response = await axiosInstance.get(`${apiUrl}dropdowns/type/industry`);
+        
+        // Handle different possible response structures
+        const options = response.data.data || response.data || [];
+        
+        // Ensure we have an array of options
+        if (Array.isArray(options)) {
+          setIndustryOptions(options);
+        } else {
+          console.warn('Industry options response is not an array:', options);
+          setIndustryOptions([]);
+        }
+      } catch (error) {
+        console.error("Error fetching industry options:", error);
+        // Fallback to default options if API fails
+        setIndustryOptions([
+          { label: "Technology", value: "Technology" },
+          { label: "Manufacturing", value: "Manufacturing" }
+        ]);
+      } finally {
+        setIndustryLoading(false);
+      }
+    };
+
+    fetchIndustryOptions();
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -75,7 +109,6 @@ export const BossesList = () => {
     };
     fetchData();
   }, []);
-
 
   const handleSearch = async (filters) => {
     const userId = JSON.parse(localStorage.getItem("info"))?.userId;
@@ -118,13 +151,41 @@ export const BossesList = () => {
     }
   };
 
-
-
-
-
   const handleViewDetails = (boss) => {
     setSelectedBoss(boss);
     setIsModalOpen(true);
+  };
+
+  // Generate industry MenuItems dynamically
+  const generateIndustryMenuItems = () => {
+    if (industryLoading) {
+      return [
+        <MenuItem key="loading" disabled>
+          <CircularProgress size={16} sx={{ marginRight: 1 }} />
+          Loading...
+        </MenuItem>
+      ];
+    }
+
+    if (industryOptions.length === 0) {
+      return [
+        <MenuItem key="no-options" disabled>
+          No options available
+        </MenuItem>
+      ];
+    }
+
+    return industryOptions.map((option) => {
+      // Handle different possible option structures
+      const value = option.value || option.name || option;
+      const label = option.label || option.name || option;
+      
+      return (
+        <MenuItem key={value} value={value}>
+          {label}
+        </MenuItem>
+      );
+    });
   };
 
   if (loader) {
@@ -151,10 +212,7 @@ export const BossesList = () => {
               select: true,
               displayEmpty: true,
               style: { width: "198px", marginRight: "8px" },
-              children: [
-                <MenuItem key="Technology" value="Technology">Technology</MenuItem>,
-                <MenuItem key="Manufacturing" value="Manufacturing">Manufacturing</MenuItem>
-              ]
+              children: generateIndustryMenuItems()
             }
           }
         ]}
@@ -190,7 +248,6 @@ export const BossesList = () => {
           bossDetails={selectedBoss}
           viewType="boss-list"
         />
-
       )}
     </PageContainer>
   );
