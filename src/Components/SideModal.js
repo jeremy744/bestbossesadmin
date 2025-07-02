@@ -285,7 +285,7 @@ const BossDetailsModal = ({
               e.preventDefault();
             }
           }}
-          style={{ 
+          style={{
             display: 'inline-flex',
             textDecoration: 'none',
             cursor: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 'pointer' : 'not-allowed',
@@ -329,7 +329,7 @@ const BossDetailsModal = ({
           <ItemText>{bossDetails.recommendation.q4}</ItemText>
         ) : (
           <StrengthsList>
-           -
+            -
           </StrengthsList>
         )}
       </ContentItem>
@@ -384,7 +384,7 @@ const BossDetailsModal = ({
               e.preventDefault();
             }
           }}
-          style={{ 
+          style={{
             display: 'inline-flex',
             textDecoration: 'none',
             cursor: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 'pointer' : 'not-allowed',
@@ -398,9 +398,38 @@ const BossDetailsModal = ({
       </ProfileSection>
 
       <InfoGrid>
-        <InfoItem><InfoLabel>Company</InfoLabel><InfoValue>{bossDetails.companyName}</InfoValue></InfoItem>
-        <InfoItem><InfoLabel>Industry</InfoLabel><InfoValue>{bossDetails.industry}</InfoValue></InfoItem>
-        <InfoItem><InfoLabel>Function</InfoLabel><InfoValue>{bossDetails.function || '-'}</InfoValue></InfoItem>
+        <InfoItem>
+          <InfoLabel>Company</InfoLabel>
+          <InfoValue>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              {bossDetails.companyName}
+              <a
+                href={bossDetails.companyWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  textDecoration: 'none'
+                }}
+                title="Visit company website"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="12" viewBox="0 0 13 12" fill="none">
+                  <path d="M6.63916 2.0553H2.98108C2.65768 2.0553 2.34754 2.18377 2.11886 2.41244C1.89019 2.64111 1.76172 2.95126 1.76172 3.27466V9.37146C1.76172 9.69485 1.89019 10.005 2.11886 10.2337C2.34754 10.4624 2.65768 10.5908 2.98108 10.5908H9.07788C9.40128 10.5908 9.71142 10.4624 9.9401 10.2337C10.1688 10.005 10.2972 9.69485 10.2972 9.37146V5.71338M6.02948 6.32306L11.5166 0.835938M11.5166 0.835938H8.4682M11.5166 0.835938V3.88434" stroke="#181C23" strokeWidth="0.780391" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
+            </div>
+          </InfoValue>
+        </InfoItem>
+        <InfoItem>
+          <InfoLabel>Industry</InfoLabel>
+          <InfoValue>{bossDetails.industry}</InfoValue>
+        </InfoItem>
+        <InfoItem>
+          <InfoLabel>Function</InfoLabel>
+          <InfoValue>{bossDetails.function || '-'}</InfoValue>
+        </InfoItem>
       </InfoGrid>
 
       {viewType === "pending-request" ? renderPending() : renderWords()}

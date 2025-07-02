@@ -40,7 +40,7 @@ const ConfirmApproveModal = ({ open, onClose, onConfirm, loader }) => (
     <IconButton onClick={onClose} style={{ position: 'absolute', top: 8, right: 8 }}>
       <CloseIcon />
     </IconButton>
-    <Title>Are You Sure You Want to Approve This Recommendation?</Title>
+    <Title>Are You Sure You Want <br />to Approve This <br />Recommendation?</Title>
     <Description>
       This action will add the boss and the recommendation on the platform. The boss and employee will be notified.
     </Description>
