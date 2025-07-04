@@ -130,6 +130,8 @@ const Login = () => {
                   padding: "12px 0",
                   borderBottom: "1px solid #757B85",
                   outline: "none",
+                  backgroundColor: "rgba(255, 255, 255, 0.2)",
+                  fontFamily: "Urbanist",
                 }}
                 type="email"
                 required
@@ -157,6 +159,7 @@ const Login = () => {
                   borderBottom: "1px solid #757B85",
                   outline: "none",
                   fontFamily: passwordTyping ? "auto" : "Urbanist",
+                  backgroundColor: "rgba(255, 255, 255, 0.2)",
                 }}
                 type="password"
                 required

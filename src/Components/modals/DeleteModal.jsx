@@ -85,7 +85,6 @@ const DeleteButton = styled.button`
   border: none;
   border-radius: 25px;
   font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 600;
   font-size: 16px;
   cursor: pointer;
   transition: all 0.3s ease;
