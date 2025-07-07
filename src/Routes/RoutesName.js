@@ -67,5 +67,4 @@ export const routes = [
 ];
 
 export const Editroutes = [];
-
 export const Addroutes = [];
