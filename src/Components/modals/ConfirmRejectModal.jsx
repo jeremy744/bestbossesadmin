@@ -192,7 +192,7 @@ const ConfirmRejectModal = ({ open, onClose, onConfirm, loader }) => {
       
       <ContentContainer>
         <Title>
-          Are You Sure You Want to Reject This Recommendation?
+          Are You Sure You Want <br /> to Reject This <br /> Recommendation?
         </Title>
         
         <Description>

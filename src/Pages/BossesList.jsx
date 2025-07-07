@@ -41,6 +41,7 @@ export const BossesList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [industryOptions, setIndustryOptions] = useState([]);
   const [industryLoading, setIndustryLoading] = useState(true);
+  const [isSearching, setIsSearching] = useState(false); // New state to track if user is searching
 
   const columns = [
     { key: "bossName", label: "Boss Name" },
@@ -120,8 +121,12 @@ export const BossesList = () => {
       .join(" ")
       .trim();
 
+    // Check if user is actually searching
+    const hasSearchTerms = Boolean(textQuery);
+    setIsSearching(hasSearchTerms);
+
     // If all fields are empty, reset to original full data
-    if (!textQuery) {
+    if (!hasSearchTerms) {
       setFilteredData(data);
       return;
     }
@@ -156,6 +161,17 @@ export const BossesList = () => {
     setIsModalOpen(true);
   };
 
+  // Helper function to determine what message to show
+  const getNoDataMessage = () => {
+    if (data.length === 0) {
+      return "No bosses found";
+    }
+    if (isSearching && filteredData.length === 0) {
+      return "No matching results found";
+    }
+    return null;
+  };
+
   // Generate industry MenuItems dynamically
   const generateIndustryMenuItems = () => {
     if (industryLoading) {
@@ -188,6 +204,8 @@ export const BossesList = () => {
     });
   };
 
+  const noDataMessage = getNoDataMessage();
+
   if (loader) {
     return (
       <PageContainer>
@@ -203,15 +221,14 @@ export const BossesList = () => {
       <Title>Bosses List</Title>
       <SearchBar
         fields={[
-          { name: "bossName", placeholder: "Boss Name", props: { style: { width: "198px", marginRight: "8px" } } },
-          { name: "company", placeholder: "Company", props: { style: { width: "198px", marginRight: "8px" } } },
+          { name: "bossName", placeholder: "Boss Name" },
+          { name: "company", placeholder: "Company" },
           {
             name: "industry",
             placeholder: "Industry",
             props: {
               select: true,
               displayEmpty: true,
-              style: { width: "198px", marginRight: "8px" },
               children: generateIndustryMenuItems()
             }
           }
@@ -219,9 +236,12 @@ export const BossesList = () => {
         onSearch={handleSearch}
         buttonText="Search"
       />
-      {data.length === 0 && filteredData.length === 0 ? (
+      
+      {noDataMessage ? (
         <Box display="flex" justifyContent="center" alignItems="center" height="200px">
-          <Typography style={{ color: '#64748B', fontSize: '14px' }}>No bosses found</Typography>
+          <Typography style={{ color: '#64748B', fontSize: '14px' }}>
+            {noDataMessage}
+          </Typography>
         </Box>
       ) : (
         <>
@@ -241,6 +261,7 @@ export const BossesList = () => {
           </Box>
         </>
       )}
+      
       {selectedBoss && (
         <BossDetailsModal
           open={isModalOpen}

@@ -129,11 +129,11 @@ const SectionTitle = styled.h4`
 
 
 const ContentSection = styled.div`
-  background: #ffffff;
-  border-radius: 12px;
   padding: 16px;
   margin: 0 16px;
-  box-shadow: 0px 0px 0px 1px rgba(0, 0, 0, 0.05), 0px 4px 8px rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  background-color: #FFF;
+  box-shadow: -1.333px 1.333px 8px 0px rgba(0, 0, 0, 0.12);
   font-family: 'Urbanist', sans-serif;
   border: 1px solid #E0E0E0;
 `;
