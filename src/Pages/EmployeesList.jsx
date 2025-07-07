@@ -41,6 +41,7 @@ export const EmployeesList = () => {
   const [openModal, setOpenModal] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [isSearching, setIsSearching] = useState(false); // New state to track if user is searching
 
   const handleClose = () => {
     setOpenModal(false);
@@ -87,8 +88,12 @@ export const EmployeesList = () => {
       jobTitle: filters.jobTitle || undefined
     };
 
+    // Check if user is actually searching
+    const hasSearchTerms = Boolean(searchParams.text || searchParams.jobTitle);
+    setIsSearching(hasSearchTerms);
+
     // Reset to all data if all fields are empty
-    if (!searchParams.text && !searchParams.jobTitle) {
+    if (!hasSearchTerms) {
       setFilteredData(data);
       return;
     }
@@ -123,6 +128,8 @@ export const EmployeesList = () => {
       await axiosInstance.delete(`${apiUrl}user/deleteUser/${deleteId}?userId=${userId}`);
       toast.success("Deleted Successfully");
       setFilteredData(prev => prev.filter(u => u._id !== deleteId));
+      // Also update the main data array
+      setData(prev => prev.filter(u => u._id !== deleteId));
     } catch (err) {
       toast.error("Delete Failed");
     } finally {
@@ -130,6 +137,19 @@ export const EmployeesList = () => {
       setOpenModal(false);
     }
   };
+
+  // Helper function to determine what message to show
+  const getNoDataMessage = () => {
+    if (data.length === 0) {
+      return "No employees found";
+    }
+    if (isSearching && filteredData.length === 0) {
+      return "No matching results found";
+    }
+    return null;
+  };
+
+  const noDataMessage = getNoDataMessage();
 
   if (loader) {
     return (
@@ -142,20 +162,22 @@ export const EmployeesList = () => {
   }
 
   return (
-
     <PageContainer>
       <Title>Employees List</Title>
       <SearchBar
         fields={[
-          { name: "employeeName", placeholder: "Employee Name", props: { style: { width: "198px" } } },
-          { name: "jobTitle", placeholder: "Job Title", props: { style: { width: "198px" } } }
+          { name: "employeeName", placeholder: "Employee Name" },
+          { name: "jobTitle", placeholder: "Job Title" }
         ]}
         onSearch={handleSearch}
         buttonText="Search"
       />
-      {data.length === 0 && filteredData.length === 0 ? (
+      
+      {noDataMessage ? (
         <Box display="flex" justifyContent="center" alignItems="center" height="200px">
-          <Typography style={{ color: '#64748B', fontSize: '14px' }}>No employees found</Typography>
+          <Typography style={{ color: '#64748B', fontSize: '14px' }}>
+            {noDataMessage}
+          </Typography>
         </Box>
       ) : (
         <>
@@ -173,6 +195,7 @@ export const EmployeesList = () => {
           </Box>
         </>
       )}
+      
       <DeleteModal
         open={openModal}
         onClose={handleClose}

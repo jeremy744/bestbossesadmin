@@ -42,7 +42,7 @@ const ConfirmApproveModal = ({ open, onClose, onConfirm, loader }) => (
     </IconButton>
     <Title>Are You Sure You Want <br />to Approve This <br />Recommendation?</Title>
     <Description>
-      This action will add the boss and the recommendation on the platform. The boss and employee will be notified.
+      This action will add the boss and the recommendation<br/> on the platform. The boss and employee will be <br/>notified.
     </Description>
     <ButtonWrapper>
       <ButtonComponent name="Approve" onClick={onConfirm} styles={{ backgroundColor: "#12188A" }} loader={loader} />
