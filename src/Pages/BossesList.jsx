@@ -97,7 +97,7 @@ export const BossesList = () => {
       setFilteredData(transformed);
       setLoader(false);
 
-      // ✅ Open modal if bossId is present in URL
+      // Open modal if bossId is present in URL
       const urlParams = new URLSearchParams(window.location.search);
       const bossId = urlParams.get("bossId");
       if (bossId) {
@@ -235,6 +235,7 @@ export const BossesList = () => {
         ]}
         onSearch={handleSearch}
         buttonText="Search"
+        buttonWidth="200px"
       />
       
       {noDataMessage ? (

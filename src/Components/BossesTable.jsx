@@ -51,7 +51,7 @@ const TableCard = styled(Box)`
 `;
 
 const HeaderCell = styled(TableCell)`
-  font-weight: 600;
+  font-weight: 700 !important;
   color: #333;
   font-size: 14px;
   background: #f8f8f8;
@@ -59,6 +59,7 @@ const HeaderCell = styled(TableCell)`
   font-family: "Urbanist";
   white-space: nowrap;
   padding: 12px 16px;
+  text-align: ${props => props.align || 'left'};
 
   @media (max-width: 768px) {
     font-size: 13px;
@@ -82,6 +83,7 @@ const StyledTableCell = styled(TableCell)`
   border-bottom: 1px solid #f0f0f0;
   font-family: "Urbanist";
   padding: 12px 16px;
+  text-align: ${props => props.align || 'left'};
 
   @media (max-width: 768px) {
     font-size: 13px;
@@ -103,7 +105,7 @@ const NameCell = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 500;
+  font-weight: 600;
   font-family: "Urbanist";
 
   @media (max-width: 768px) {
@@ -148,19 +150,29 @@ const ActionButton = styled(Button)`
   font-family: "Urbanist";
   min-width: auto !important;
   white-space: nowrap;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   
   ${({ variant }) =>
     variant === "delete"
       ? `
-    border: 1.5px solid #DC2626 !important;
     color: #DC2626 !important;
-    background-color: #FEE2E2 !important;
+    background: transparent !important;
+    padding: 4px 12px !important;
   `
-      : `
+    : variant === "view"
+      ? `
+    color: #2B73EF !important;
+    background: transparent !important;
+  `
+    : variant === "viewDetails"
+      ? `
     border: 1.5px solid #12188a !important;
     color: #12188a !important;
     background-color: #EDEEFF !important;
-  `}
+  `
+    : ''}
 
   @media (max-width: 768px) {
     padding: 3px 14px !important;
@@ -170,11 +182,6 @@ const ActionButton = styled(Button)`
   @media (max-width: 600px) {
     padding: 2px 12px !important;
     font-size: 10px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 2px 8px !important;
-    font-size: 9px;
   }
 `;
 
@@ -251,9 +258,15 @@ const BossesTable = ({
     }
 
     if (column.key === "action") {
+      const getVariant = () => {
+        if (actionLabel === "Delete") return "delete";
+        if (actionLabel === "View") return "view";
+        return "viewDetails"; // This will be used for "View Details"
+      };
+      
       return (
         <ActionButton
-          variant={actionLabel === "Delete" ? "delete" : "view"}
+          variant={getVariant()}
           onClick={() => onActionClick(item)}
         >
           {actionLabel}
@@ -284,7 +297,12 @@ const BossesTable = ({
             <TableHead>
               <TableRow>
                 {columns.map((column) => (
-                  <HeaderCell key={column.key}>{column.label}</HeaderCell>
+                  <HeaderCell 
+                    key={column.key}
+                    align={column.key === 'action' ? 'center' : 'left'}
+                  >
+                    {column.label}
+                  </HeaderCell>
                 ))}
               </TableRow>
             </TableHead>
@@ -292,7 +310,10 @@ const BossesTable = ({
               {data.map((item, rowIndex) => (
                 <TableRow key={item._id || rowIndex}>
                   {columns.map((column) => (
-                    <StyledTableCell key={column.key}>
+                    <StyledTableCell 
+                      key={column.key}
+                      align={column.key === 'action' ? 'center' : 'left'}
+                    >
                       {renderCell(item, column)}
                     </StyledTableCell>
                   ))}

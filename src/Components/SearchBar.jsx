@@ -59,7 +59,6 @@ const StyledTextField = styled(TextField)`
     border-radius: 8px;
     height: 40px;
     background: #ffffff;
-    border: 1px solid #d1d5db;
     font-family: 'Urbanist';
     width: 100%;
   }
@@ -104,23 +103,26 @@ const SearchButton = styled(Button)`
   border-radius: 6px;
   height: 40px;
   padding: 0 24px;
-  flex: 1 1 0;
-  min-width: 120px;
+  width: ${props => props.$buttonWidth || '200px'} !important;
+  min-width: ${props => props.$buttonWidth || '200px'} !important;
   font-weight: 600;
   font-size: 14px;
   text-transform: none !important;
   font-family: 'Urbanist';
   white-space: nowrap;
   box-sizing: border-box;
+  flex: 0 0 auto !important;
+  margin-left: auto;
 
   @media (max-width: 768px) {
-    min-width: 100px;
+    min-width: ${props => props.$buttonWidth || '200px'} !important;
   }
   
   @media (max-width: 480px) {
     width: 100% !important;
+    min-width: 100% !important;
     margin-top: 8px;
-    flex: none;
+    margin-left: 0;
   }
   
   &:hover {
@@ -134,7 +136,8 @@ const SearchBar = ({
     { name: "name", placeholder: "Name" },
     { name: "email", placeholder: "Email" }
   ],
-  buttonText = "Search"
+  buttonText = "Search",
+  buttonWidth = "200px"
 }) => {
   const [filters, setFilters] = useState(
     fields.reduce((acc, field) => ({ ...acc, [field.name]: "" }), {})
@@ -185,7 +188,11 @@ const SearchBar = ({
             />
           );
         })}
-        <SearchButton variant="contained" onClick={handleSearch}>
+        <SearchButton 
+          variant="contained" 
+          onClick={handleSearch}
+          $buttonWidth={buttonWidth}
+        >
           {buttonText}
         </SearchButton>
       </SearchContainer>
