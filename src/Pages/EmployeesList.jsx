@@ -171,6 +171,7 @@ export const EmployeesList = () => {
         ]}
         onSearch={handleSearch}
         buttonText="Search"
+        buttonWidth="240px"
       />
       
       {noDataMessage ? (
