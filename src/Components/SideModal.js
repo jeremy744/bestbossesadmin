@@ -259,7 +259,7 @@ const BossDetailsModal = ({
       const bossId = bossDetails._id;
       const info = JSON.parse(localStorage.getItem("info"));
       await axios.delete(
-        `http://localhost:5000/boss/deleteBoss/${bossId}?userId=${info.userId}`,
+        `https://bossess-backend-e593ba220e57.herokuapp.com/boss/deleteBoss/${bossId}?userId=${info.userId}`,
         { headers: { Authorization: `Bearer ${info.token}` } }
       );
       toast.success("Boss deleted successfully");
