@@ -18,7 +18,7 @@ const Footer = () => {
         gap: "40px",
       }}
     >
-      <p>© 2023 . All rights reserved.</p>
+      <p>© {new Date().getFullYear()}. All rights reserved.</p>
       <Link to="/privacy" style={{ color: "#181C23", textDecoration: "underline" }}>
         Privacy Policy
       </Link>

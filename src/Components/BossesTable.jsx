@@ -7,7 +7,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Avatar,
   Button,
   Paper,
   useMediaQuery,
@@ -121,26 +120,6 @@ const NameCell = styled.div`
   }
 `;
 
-const StyledAvatar = styled(Avatar)`
-  width: 32px !important;
-  height: 32px !important;
-
-  @media (max-width: 768px) {
-    width: 28px !important;
-    height: 28px !important;
-  }
-
-  @media (max-width: 600px) {
-    width: 24px !important;
-    height: 24px !important;
-  }
-
-  @media (max-width: 480px) {
-    width: 20px !important;
-    height: 20px !important;
-  }
-`;
-
 const ActionButton = styled(Button)`
   border-radius: 24px !important;
   padding: 4px 18px !important;
@@ -244,9 +223,6 @@ const BossesTable = ({
   data,
   columns,
   onActionClick,
-  showAvatar = false,
-  avatarField = "",
-  nameField = "",
   actionLabel = "",
 }) => {
   const theme = useTheme();
@@ -271,18 +247,6 @@ const BossesTable = ({
         >
           {actionLabel}
         </ActionButton>
-      );
-    }
-
-    if (column.key === nameField && showAvatar) {
-      return (
-        <NameCell>
-          <StyledAvatar
-            src={item[avatarField] || "/assets/boss1.svg"}
-            alt={item[nameField]}
-          />
-          {item[column.key]}
-        </NameCell>
       );
     }
 
