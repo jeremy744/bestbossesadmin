@@ -91,7 +91,6 @@ export const BossesList = () => {
         ...boss,
         bossName: boss.bossName,
         companyName: boss.companyName,
-        profilePicture: boss.profilePicture || "/assets/boss1.svg"
       }));
       setData(transformed);
       setFilteredData(transformed);
@@ -146,7 +145,6 @@ export const BossesList = () => {
 
       const transformed = result.map(boss => ({
         ...boss,
-        profilePicture: boss.profilePicture || "/assets/boss1.svg",
       }));
 
       setFilteredData(transformed);
@@ -252,8 +250,7 @@ export const BossesList = () => {
               columns={columns}
               onActionClick={handleViewDetails}
               actionLabel="View Details"
-              showAvatar
-              avatarField="profilePicture"
+              showAvatar={false}
               nameField="bossName"
             />
           </div>

@@ -55,7 +55,6 @@ const Dashboard = () => {
           name: rec.bossName,
           company: rec.companyName,
           industry: rec.industry,
-          image: rec.profilePicture || "/assets/boss1.svg",
           id: rec._id,
         }));
         setPendingRecommendations(pendingData);
@@ -66,7 +65,6 @@ const Dashboard = () => {
           name: rec.bossName,
           company: rec.companyName,
           industry: rec.industry,
-          image: rec.profilePicture,
           id: rec._id,
           status: "approved"
         }));

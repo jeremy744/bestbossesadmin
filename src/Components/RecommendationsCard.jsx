@@ -205,7 +205,7 @@ const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
                 fontFamily: 'Urbanist',
               }}
             >
-              Most Outstanding Aspect Of This Boss's Leadership
+              Why would you recommend this person as a Best Boss?
             </Typography>
             <Typography
               variant="body2"
@@ -217,86 +217,8 @@ const RecommendationsCard = ({ data, onDeleted, reloadData }) => {
                 wordWrap: 'break-word',
               }}
             >
-              {data.recommendation.q1}
+              {data.recommendation.recommendation}
             </Typography>
-          </Box>
-
-          <Box>
-            <Typography
-              variant="subtitle2"
-              sx={{
-                fontWeight: 500,
-                color: '#1a1a1a',
-                mb: 0.25, // Very small margin
-                fontSize: { xs: '12px', sm: '13px' }, // Smaller font
-                fontFamily: 'Urbanist',
-              }}
-            >
-              What Makes This Boss Exceptional
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                color: '#666666',
-                lineHeight: 1.4, // Tighter line height
-                fontSize: { xs: '12px', sm: '13px' }, // Smaller font
-                fontFamily: 'Urbanist',
-                wordWrap: 'break-word',
-              }}
-            >
-              {data.recommendation.q2}
-            </Typography>
-          </Box>
-
-          <Box sx={{ width: '100%' }}>
-            <Typography
-              variant="subtitle2"
-              sx={{
-                fontWeight: 500,
-                color: '#1a1a1a',
-                mb: 0.5, // Small margin
-                fontSize: { xs: '12px', sm: '13px' }, // Smaller font
-                fontFamily: 'Urbanist',
-              }}
-            >
-              Top 3 Strengths
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}> {/* Much smaller gap between bullets */}
-              {formatStrengths(data.recommendation.q3).map((strength, index) => (
-                <Box
-                  key={index}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 0.75, // Smaller gap between bullet and text
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: '3px', // Smaller bullet
-                      height: '3px',
-                      borderRadius: '50%',
-                      backgroundColor: '#666666',
-                      flexShrink: 0,
-                      mt: '6px', // Align with smaller text
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: '#666666',
-                      fontSize: { xs: '12px', sm: '13px' }, // Smaller font
-                      lineHeight: 1.4, // Tighter line height
-                      fontFamily: 'Urbanist',
-                      wordBreak: 'break-word',
-                      flex: 1,
-                    }}
-                  >
-                    {strength}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
           </Box>
         </Box>
 

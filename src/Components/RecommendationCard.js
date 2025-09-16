@@ -35,16 +35,6 @@ const RecommendationCard = ({ name, company, industry, image, id, viewType = "pe
         minWidth: 0,
         flex: 1
       }}>
-        <img
-          src={image}
-          alt={name}
-          style={{ 
-            width: "clamp(32px, 6vw, 40px)", 
-            height: "clamp(32px, 6vw, 40px)", 
-            borderRadius: "50%",
-            flexShrink: 0
-          }}
-        />
         <div style={{
           minWidth: 0,
           flex: 1
@@ -55,7 +45,7 @@ const RecommendationCard = ({ name, company, industry, image, id, viewType = "pe
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
-            lineHeight: "1.3" // Tighter line height
+            lineHeight: "1.3"
           }}>{name}</div>
           <div style={{ 
             fontSize: "clamp(12px, 1.8vw, 13px)", 

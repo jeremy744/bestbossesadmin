@@ -24,7 +24,9 @@ const SideDrawer = styled(Dialog)`
     max-width: 400px;
     width: 400px;
     border-radius: 0;
-    overflow-y: auto;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
   
   @media (max-width: 768px) {
@@ -35,8 +37,16 @@ const SideDrawer = styled(Dialog)`
   }
 `;
 
+const ContentWrapper = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 80px;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+`;
+
 const ModalHeader = styled.div`
-  padding: 20px 24px;
+  padding: 10px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -52,16 +62,8 @@ const Title = styled.h2`
 
 const ProfileSection = styled.div`
   text-align: center;
-  padding: 24px;
+  padding: 10px;
   background: white;
-`;
-
-const ProfileImage = styled.img`
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-bottom: 12px;
 `;
 
 const BossName = styled.h3`
@@ -99,7 +101,7 @@ const InfoGrid = styled.div`
   grid-template-columns: repeat(3, 1fr);
   padding: 16px;
   gap: 16px;
-  margin: 16px 15px;  
+  margin: 0px 15px;  
   background: #fff;
   border-radius: 12px;
   box-shadow: -1.186px 1.186px 7.113px rgba(0, 0, 0, 0.12);
@@ -130,7 +132,7 @@ const SectionTitle = styled.h4`
 
 const ContentSection = styled.div`
   padding: 16px;
-  margin: 0 16px;
+  margin: 15px 16px;
   border-radius: 12px;
   background-color: #FFF;
   box-shadow: -1.333px 1.333px 8px 0px rgba(0, 0, 0, 0.12);
@@ -169,13 +171,19 @@ const ItemText = styled.p`
 
 
 const ActionButtons = styled.div`
+  position: sticky;
   bottom: 0;
-  left: 0;
   right: 0;
-  padding: 16px 24px;
+  width: 400px;
+  padding: 0 24px;
   display: flex;
   flex-direction: column;
-  background: white;
+  background: transparent;
+  z-index: 1;
+  
+  @media (max-width: 768px) {
+    width: 100%;
+  }
 `;
 
 const RecommendationHeader = styled.div`
@@ -251,7 +259,7 @@ const BossDetailsModal = ({
       const bossId = bossDetails._id;
       const info = JSON.parse(localStorage.getItem("info"));
       await axios.delete(
-        `https://bossess-backend-e593ba220e57.herokuapp.com/boss/deleteBoss/${bossId}?userId=${info.userId}`,
+        `http://localhost:5000/boss/deleteBoss/${bossId}?userId=${info.userId}`,
         { headers: { Authorization: `Bearer ${info.token}` } }
       );
       toast.success("Boss deleted successfully");
@@ -309,57 +317,9 @@ const BossDetailsModal = ({
       </NominatorTag>
 
       <ContentItem>
-        <ItemTitle>Most Outstanding Aspect Of This Boss's Leadership</ItemTitle>
-        <ItemText>{bossDetails?.recommendation?.q1 || '-'}</ItemText>
+        <ItemTitle>Why would you recommend this person as a Best Boss?</ItemTitle>
+        <ItemText>{bossDetails?.recommendation || '-'}</ItemText>
       </ContentItem>
-
-      <ContentItem>
-        <ItemTitle>What Makes This Boss Exceptional</ItemTitle>
-        <ItemText>{bossDetails?.recommendation?.q2 || '-'}</ItemText>
-      </ContentItem>
-
-      <ContentItem>
-        <ItemTitle>Unique Qualities Or Traits</ItemTitle>
-        <ItemText>{bossDetails?.recommendation?.q3 || '-'}</ItemText>
-      </ContentItem>
-
-      <ContentItem>
-        <ItemTitle>Top 3 Strengths</ItemTitle>
-        {bossDetails?.recommendation?.q4 ? (
-          <ItemText>{bossDetails.recommendation.q4}</ItemText>
-        ) : (
-          <StrengthsList>
-            -
-          </StrengthsList>
-        )}
-      </ContentItem>
-    </ContentSection>
-  );
-
-  const renderWords = () => (
-    <ContentSection>
-      <SectionTitle>Boss's Own Words</SectionTitle>
-      {bossDetails.coreBeliefs && (
-        <ContentItem>
-          <ItemTitle>Core Beliefs</ItemTitle>
-          <ItemText>{bossDetails.coreBeliefs}</ItemText>
-        </ContentItem>
-      )}
-      {bossDetails.teamGrowth && (
-        <ContentItem>
-          <ItemTitle>Help Team Members Grow</ItemTitle>
-          <ItemText>{bossDetails.teamGrowth}</ItemText>
-        </ContentItem>
-      )}
-      {bossDetails.anecdote && (
-        <ContentItem>
-          <ItemTitle>Anecdote</ItemTitle>
-          <ItemText>{bossDetails.anecdote}</ItemText>
-        </ContentItem>
-      )}
-      {!bossDetails.coreBeliefs && !bossDetails.teamGrowth && !bossDetails.anecdote && (
-        <ItemText>No words available from this boss yet.</ItemText>
-      )}
     </ContentSection>
   );
 
@@ -370,70 +330,72 @@ const BossDetailsModal = ({
         <IconButton onClick={onClose}><CloseIcon /></IconButton>
       </ModalHeader>
 
-      <ProfileSection>
-        <ProfileImage src={bossDetails.profilePicture || bossDetails.userProfilePicture} alt="Boss" />
-        <BossName>{bossDetails.bossName}</BossName>
-        <LinkedInButton
-          as="a"
-          href={bossDetails?.profileUrl || bossDetails?.userProfileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => {
-            // Prevent default only if we need to handle it programmatically
-            if (!bossDetails?.userProfileUrl && !bossDetails?.profileUrl) {
-              e.preventDefault();
-            }
-          }}
-          style={{
-            display: 'inline-flex',
-            textDecoration: 'none',
-            cursor: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 'pointer' : 'not-allowed',
-            opacity: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 1 : 0.6
-          }}
-        >
-          <LinkedInIcon /> LinkedIn <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <path d="M9.48143 8.51334C9.40151 8.51318 9.32491 8.48129 9.26848 8.42469C9.21204 8.36809 9.18038 8.29141 9.18044 8.21148L9.18644 3.82127L3.4372 9.5539C3.38055 9.61038 3.30379 9.64205 3.2238 9.64193C3.1438 9.64181 3.06713 9.60993 3.01065 9.55328C2.95417 9.49664 2.9225 9.41987 2.92262 9.33988C2.92273 9.25989 2.95462 9.18322 3.01127 9.12674L8.76052 3.3941L4.3703 3.3874C4.2922 3.38453 4.21827 3.35145 4.16407 3.29515C4.10988 3.23884 4.07965 3.1637 4.07977 3.08555C4.07988 3.0074 4.11032 2.93234 4.16468 2.87619C4.21904 2.82005 4.29307 2.78719 4.37117 2.78455L9.48971 2.79195C9.56964 2.79212 9.64623 2.824 9.70267 2.8806C9.75911 2.9372 9.79077 3.01389 9.7907 3.09381L9.7833 8.21235C9.78313 8.29228 9.75125 8.36887 9.69465 8.42531C9.63805 8.48175 9.56136 8.51341 9.48143 8.51334Z" fill="#181C23" />
-          </svg>
-        </LinkedInButton>
-      </ProfileSection>
+      <ContentWrapper>
+        <ProfileSection>
+          <BossName>{bossDetails.bossName}</BossName>
+          <LinkedInButton
+            as="a"
+            href={bossDetails?.profileUrl || bossDetails?.userProfileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              // Prevent default only if we need to handle it programmatically
+              if (!bossDetails?.userProfileUrl && !bossDetails?.profileUrl) {
+                e.preventDefault();
+              }
+            }}
+            style={{
+              display: 'inline-flex',
+              textDecoration: 'none',
+              cursor: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 'pointer' : 'not-allowed',
+              opacity: (bossDetails?.userProfileUrl || bossDetails?.profileUrl) ? 1 : 0.6
+            }}
+          >
+            <LinkedInIcon /> LinkedIn <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path d="M9.48143 8.51334C9.40151 8.51318 9.32491 8.48129 9.26848 8.42469C9.21204 8.36809 9.18038 8.29141 9.18044 8.21148L9.18644 3.82127L3.4372 9.5539C3.38055 9.61038 3.30379 9.64205 3.2238 9.64193C3.1438 9.64181 3.06713 9.60993 3.01065 9.55328C2.95417 9.49664 2.9225 9.41987 2.92262 9.33988C2.92273 9.25989 2.95462 9.18322 3.01127 9.12674L8.76052 3.3941L4.3703 3.3874C4.2922 3.38453 4.21827 3.35145 4.16407 3.29515C4.10988 3.23884 4.07965 3.1637 4.07977 3.08555C4.07988 3.0074 4.11032 2.93234 4.16468 2.87619C4.21904 2.82005 4.29307 2.78719 4.37117 2.78455L9.48971 2.79195C9.56964 2.79212 9.64623 2.824 9.70267 2.8806C9.75911 2.9372 9.79077 3.01389 9.7907 3.09381L9.7833 8.21235C9.78313 8.29228 9.75125 8.36887 9.69465 8.42531C9.63805 8.48175 9.56136 8.51341 9.48143 8.51334Z" fill="#181C23" />
+            </svg>
+          </LinkedInButton>
+        </ProfileSection>
+        
+        <InfoGrid>
+          <InfoItem>
+            <InfoLabel>Company</InfoLabel>
+            <InfoValue>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {bossDetails.companyName}
+                <a
+                  href={bossDetails.companyWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    textDecoration: 'none'
+                  }}
+                  title="Visit company website"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="12" viewBox="0 0 13 12" fill="none">
+                    <path d="M6.63916 2.0553H2.98108C2.65768 2.0553 2.34754 2.18377 2.11886 2.41244C1.89019 2.64111 1.76172 2.95126 1.76172 3.27466V9.37146C1.76172 9.69485 1.89019 10.005 2.11886 10.2337C2.34754 10.4624 2.65768 10.5908 2.98108 10.5908H9.07788C9.40128 10.5908 9.71142 10.4624 9.9401 10.2337C10.1688 10.005 10.2972 9.69485 10.2972 9.37146V5.71338M6.02948 6.32306L11.5166 0.835938M11.5166 0.835938H8.4682M11.5166 0.835938V3.88434" stroke="#181C23" strokeWidth="0.780391" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            </InfoValue>
+          </InfoItem>
+          <InfoItem>
+            <InfoLabel>Industry</InfoLabel>
+            <InfoValue>{bossDetails.industry}</InfoValue>
+          </InfoItem>
+          <InfoItem>
+            <InfoLabel>Function</InfoLabel>
+            <InfoValue>{bossDetails.function || '-'}</InfoValue>
+          </InfoItem>
+        </InfoGrid>
 
-      <InfoGrid>
-        <InfoItem>
-          <InfoLabel>Company</InfoLabel>
-          <InfoValue>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              {bossDetails.companyName}
-              <a
-                href={bossDetails.companyWebsite}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  textDecoration: 'none'
-                }}
-                title="Visit company website"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="12" viewBox="0 0 13 12" fill="none">
-                  <path d="M6.63916 2.0553H2.98108C2.65768 2.0553 2.34754 2.18377 2.11886 2.41244C1.89019 2.64111 1.76172 2.95126 1.76172 3.27466V9.37146C1.76172 9.69485 1.89019 10.005 2.11886 10.2337C2.34754 10.4624 2.65768 10.5908 2.98108 10.5908H9.07788C9.40128 10.5908 9.71142 10.4624 9.9401 10.2337C10.1688 10.005 10.2972 9.69485 10.2972 9.37146V5.71338M6.02948 6.32306L11.5166 0.835938M11.5166 0.835938H8.4682M11.5166 0.835938V3.88434" stroke="#181C23" strokeWidth="0.780391" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-            </div>
-          </InfoValue>
-        </InfoItem>
-        <InfoItem>
-          <InfoLabel>Industry</InfoLabel>
-          <InfoValue>{bossDetails.industry}</InfoValue>
-        </InfoItem>
-        <InfoItem>
-          <InfoLabel>Function</InfoLabel>
-          <InfoValue>{bossDetails.function || '-'}</InfoValue>
-        </InfoItem>
-      </InfoGrid>
+        {viewType === "pending-request" ? renderPending() : null}
 
-      {viewType === "pending-request" ? renderPending() : renderWords()}
-
+      </ContentWrapper>
+      
       <ActionButtons>
         {viewType === "pending-request" ? (
           <>
@@ -442,8 +404,25 @@ const BossDetailsModal = ({
           </>
         ) : (
           <>
-            <ButtonComponent name="View All Recommendations" onClick={() => navigate(`/recommendations/${bossDetails._id}`)} styles={{ backgroundColor: "white", color: "#000", border: "1px solid #000" }} />
-            <ButtonComponent name="Delete Boss" onClick={() => setOpenModal(true)} styles={{ backgroundColor: "#CC0000" }} />
+            <ButtonComponent 
+              name="View All Recommendations" 
+              onClick={() => navigate(`/recommendations/${bossDetails._id}`)} 
+              styles={{ 
+                backgroundColor: "white", 
+                color: "#000", 
+                border: "1px solid #000",
+                width: '100%',
+                marginBottom: '8px'
+              }} 
+            />
+            <ButtonComponent 
+              name="Delete Boss" 
+              onClick={() => setOpenModal(true)} 
+              styles={{ 
+                backgroundColor: "#CC0000",
+                width: '100%'
+              }} 
+            />
           </>
         )}
       </ActionButtons>
