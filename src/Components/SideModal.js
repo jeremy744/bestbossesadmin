@@ -318,7 +318,7 @@ const BossDetailsModal = ({
 
       <ContentItem>
         <ItemTitle>Why would you recommend this person as a Best Boss?</ItemTitle>
-        <ItemText>{bossDetails?.recommendation || '-'}</ItemText>
+        <ItemText>{typeof bossDetails?.recommendation === 'string' ? bossDetails?.recommendation : '-'}</ItemText>
       </ContentItem>
     </ContentSection>
   );
