@@ -284,7 +284,9 @@ const Recommendations = () => {
                                                     wordWrap: 'break-word',
                                                 }}
                                             >
-                                                {recommendation.recommendation}
+                                                {typeof recommendation.recommendation === 'string' 
+                                                    ? recommendation.recommendation 
+                                                    : "Recommedndation not available"}
                                             </Typography>
                                         </Box>
 
