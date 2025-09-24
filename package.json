@@ -53,7 +53,7 @@
   "scripts": {
     "start": "react-app-rewired start",
     "dev": "react-app-rewired start",
-    "build": "react-app-rewired build",
+    "build": "node server.js",
     "test": "react-app-rewired test",
     "eject": "react-app-rewired eject",
     "deploy": "pnpm run build && netlify deploy --prod"
